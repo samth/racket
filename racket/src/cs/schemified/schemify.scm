@@ -22717,88 +22717,108 @@
                                                         (let ((name-expr_0
                                                                (struct-type-info-constructor-name-expr
                                                                 sti_0)))
-                                                          (let ((c_0
-                                                                 (if (let ((app_3
-                                                                            (unwrap
-                                                                             #f)))
-                                                                       (eq?
-                                                                        app_3
-                                                                        (unwrap
-                                                                         name-expr_0)))
-                                                                   (wrap-property-set
-                                                                    ctr-expr_0
-                                                                    'inferred-name
-                                                                    (struct-type-info-name
-                                                                     sti_0))
-                                                                   (if (let ((p_0
-                                                                              (unwrap
-                                                                               name-expr_0)))
-                                                                         (if (pair?
-                                                                              p_0)
-                                                                           (if (let ((a_0
-                                                                                      (car
-                                                                                       p_0)))
-                                                                                 (let ((app_3
-                                                                                        (unwrap
-                                                                                         'quote)))
-                                                                                   (eq?
-                                                                                    app_3
-                                                                                    (unwrap
-                                                                                     a_0))))
-                                                                             (let ((a_0
-                                                                                    (cdr
-                                                                                     p_0)))
-                                                                               (let ((p_1
-                                                                                      (unwrap
-                                                                                       a_0)))
-                                                                                 (if (pair?
-                                                                                      p_1)
-                                                                                   (let ((a_1
-                                                                                          (cdr
-                                                                                           p_1)))
-                                                                                     (let ((app_3
-                                                                                            (unwrap
-                                                                                             '())))
-                                                                                       (eq?
-                                                                                        app_3
-                                                                                        (unwrap
-                                                                                         a_1))))
-                                                                                   #f)))
+                                                          (let ((name-constructor_0
+                                                                 (|#%name|
+                                                                  name-constructor
+                                                                  (lambda (name_0)
+                                                                    (if (let ((parent_0
+                                                                               (struct-type-info-parent
+                                                                                sti_0)))
+                                                                          (if parent_0
+                                                                            (hash-ref
+                                                                             imports_0
+                                                                             (unwrap
+                                                                              parent_0)
                                                                              #f)
-                                                                           #f))
-                                                                     (let ((sym_0
-                                                                            (let ((d_0
-                                                                                   (cdr
-                                                                                    (unwrap
-                                                                                     name-expr_0))))
-                                                                              (let ((a_0
-                                                                                     (car
+                                                                            #f))
+                                                                      (list
+                                                                       'procedure-rename
+                                                                       ctr-expr_0
+                                                                       (list
+                                                                        'quote
+                                                                        name_0))
+                                                                      (wrap-property-set
+                                                                       ctr-expr_0
+                                                                       'inferred-name
+                                                                       name_0))))))
+                                                            (let ((c_0
+                                                                   (if (let ((app_3
+                                                                              (unwrap
+                                                                               #f)))
+                                                                         (eq?
+                                                                          app_3
+                                                                          (unwrap
+                                                                           name-expr_0)))
+                                                                     (name-constructor_0
+                                                                      (struct-type-info-name
+                                                                       sti_0))
+                                                                     (if (let ((p_0
+                                                                                (unwrap
+                                                                                 name-expr_0)))
+                                                                           (if (pair?
+                                                                                p_0)
+                                                                             (if (let ((a_0
+                                                                                        (car
+                                                                                         p_0)))
+                                                                                   (let ((app_3
+                                                                                          (unwrap
+                                                                                           'quote)))
+                                                                                     (eq?
+                                                                                      app_3
                                                                                       (unwrap
-                                                                                       d_0))))
-                                                                                a_0))))
-                                                                       (if (symbol?
+                                                                                       a_0))))
+                                                                               (let ((a_0
+                                                                                      (cdr
+                                                                                       p_0)))
+                                                                                 (let ((p_1
+                                                                                        (unwrap
+                                                                                         a_0)))
+                                                                                   (if (pair?
+                                                                                        p_1)
+                                                                                     (let ((a_1
+                                                                                            (cdr
+                                                                                             p_1)))
+                                                                                       (let ((app_3
+                                                                                              (unwrap
+                                                                                               '())))
+                                                                                         (eq?
+                                                                                          app_3
+                                                                                          (unwrap
+                                                                                           a_1))))
+                                                                                     #f)))
+                                                                               #f)
+                                                                             #f))
+                                                                       (let ((sym_0
+                                                                              (let ((d_0
+                                                                                     (cdr
+                                                                                      (unwrap
+                                                                                       name-expr_0))))
+                                                                                (let ((a_0
+                                                                                       (car
+                                                                                        (unwrap
+                                                                                         d_0))))
+                                                                                  a_0))))
+                                                                         (if (symbol?
+                                                                              sym_0)
+                                                                           (name-constructor_0
                                                                             sym_0)
-                                                                         (wrap-property-set
-                                                                          ctr-expr_0
-                                                                          'inferred-name
-                                                                          sym_0)
-                                                                         (list
-                                                                          'procedure-rename
-                                                                          ctr-expr_0
-                                                                          name-expr_0)))
-                                                                     (list
-                                                                      'procedure-rename
-                                                                      ctr-expr_0
-                                                                      name-expr_0)))))
-                                                            (if system-opaque?_0
-                                                              c_0
-                                                              (list
-                                                               '|#%struct-constructor|
-                                                               c_0
-                                                               (arithmetic-shift
-                                                                1
-                                                                (struct-type-info-field-count
-                                                                 sti_0))))))))))))
+                                                                           (list
+                                                                            'procedure-rename
+                                                                            ctr-expr_0
+                                                                            name-expr_0)))
+                                                                       (list
+                                                                        'procedure-rename
+                                                                        ctr-expr_0
+                                                                        name-expr_0)))))
+                                                              (if system-opaque?_0
+                                                                c_0
+                                                                (list
+                                                                 '|#%struct-constructor|
+                                                                 c_0
+                                                                 (arithmetic-shift
+                                                                  1
+                                                                  (struct-type-info-field-count
+                                                                   sti_0)))))))))))))
                                             (let ((app_4
                                                    (list
                                                     'define

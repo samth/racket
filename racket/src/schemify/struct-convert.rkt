@@ -246,13 +246,19 @@
                                         ctr
                                         `(struct-type-constructor-add-guards ,ctr ,struct:s ',(struct-type-info-name sti))))
                                   (define name-expr (struct-type-info-constructor-name-expr sti))
+                                  (define (name-constructor name)
+                                    (if (let ([parent (struct-type-info-parent sti)])
+                                          (and parent (hash-ref imports (unwrap parent) #f)))
+                                        ;; Chez Scheme can't inline `ctr` to give it a name
+                                        `(procedure-rename ,ctr-expr ',name)
+                                        (wrap-property-set ctr-expr 'inferred-name name)))
                                   (define c
                                     (match name-expr
                                       [`#f
-                                       (wrap-property-set ctr-expr 'inferred-name (struct-type-info-name sti))]
+                                       (name-constructor (struct-type-info-name sti))]
                                       [`',sym
                                        (if (symbol? sym)
-                                           (wrap-property-set ctr-expr 'inferred-name sym)
+                                           (name-constructor sym)
                                            `(procedure-rename ,ctr-expr ,name-expr))]
                                       [`,_
                                        `(procedure-rename ,ctr-expr ,name-expr)]))

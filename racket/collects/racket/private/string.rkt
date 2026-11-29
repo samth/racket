@@ -160,6 +160,13 @@
   (define (bstring-length s)
     (if (bytes? s) (bytes-length s) (string-length s)))
 
+  ;; Count `ipre` as `.`s for `no-empty-edge-matches`; for a char
+  ;; regexp, `ipre` can start in the middle of a character
+  (define (lookbehind-length rx ipre)
+    (if (regexp? rx)
+        (bytes-utf-8-length (regexp-replace #rx#"^[\200-\277]+" ipre #"") #\?)
+        (bytes-length ipre)))
+
   (define-syntax-rule (regexp-loop
                        name loop start end pattern string ipre
                        success-choose failure-k
@@ -216,7 +223,7 @@
          (let ([rx (if 0-ok?
                      orig-rx
                      (no-empty-edge-matches orig-rx
-                                            (add1 (bytes-length ipre))))])
+                                            (add1 (lookbehind-length orig-rx ipre))))])
            (if (and port-success-choose (input-port? string))
 
              ;; Input port match, get string

@@ -695,6 +695,11 @@
 (check-try-match '(#"c" #"ab") #rx"(?<=(..))." #"abc" #:after 2)
 (check-try-match '(#"b" #"!a") #rx"(?<=(..))." #"abc" #:prefix #"!" #:after 2)
 (check-try-match '(#"" #"xa") #rx"(?<=(..))" #"aaa" #:prefix #"x" #:after 2)
+;; an empty match after an empty match and a multi-byte character
+(test '((0 . 0) (1 . 1) (2 . 2)) regexp-match-positions* #px"\\B" "ωω")
+(test '((0 . 0) (1 . 1) (2 . 2) (3 . 3)) regexp-match-positions* #px"\\B" "ωωω")
+(test '((0 . 0) (1 . 1) (2 . 2)) regexp-match-positions* #px"(?<=.)|^" "λλ")
+(test '("" "λ" "λ" "") regexp-split #px"(?<!x)" "λλ")
 
 ;; ----------------------------------------
 

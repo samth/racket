@@ -262,7 +262,8 @@
   (define ms (shifted-multi-scope-multi-scope sms))
   (multi-scope-canonical-representative ms) ; make sure it exists
   (set-multi-scope-phaseless! ms (multi-scope-non-canonical-representatives ms))
-  ;; Cached resolutions may be wrong now:
+  ;; Cached resolutions and normalizations may be wrong now:
+  (hash-clear! normalized-scope-sets)
   (clear-resolve-cache!))
 
 (define (shifted-multi-scope-phaseless? sms)
@@ -277,17 +278,33 @@
         (append l reps)
         reps)))
 
-;; Replace any representative in `pl-reps` within `scs` by the
-;; corresponding canonical representative
+;; Replace each non-canonical representative of a phaseless
+;; multi-scope within `scs` by the corresponding canonical
+;; representative; `pl-reps` only says whether any are relevant.
+;; The result depends only on `scs`. (An identifier without a given phaseless multi-scope
+;; has neither its canonical nor its non-canonical representatives,
+;; so replacing them doesn't change whether `scs` is a subset of the
+;; identifier's scopes.) That makes the result cacheable per set, and
+;; binding tables keep returning the same sets, so most calls are a
+;; table lookup instead of a remove and an add. The table must be an
+;; ephemeron table, since a set that needs no change maps to itself.
+(define-place-local normalized-scope-sets (make-ephemeron-hasheq))
+
 (define (phaseless-normalize-scopes scs pl-reps)
   (cond
     [(or (not scs) (null? pl-reps)) scs]
+    [(hash-ref normalized-scope-sets scs #f) => (lambda (n) n)]
     [else
-     (for/fold ([scs scs]) ([rep (in-list pl-reps)])
-       (if (scope-set-member? scs rep)
-           (scope-set-add (scope-set-remove scs rep)
-                          (multi-scope-canonical-representative (representative-scope-owner rep)))
-           scs))]))
+     (define n
+       (for/fold ([n scs]) ([sc (in-scope-set scs)])
+         (if (and (representative-scope? sc)
+                  (multi-scope-phaseless (representative-scope-owner sc))
+                  (not (eqv? 0 (representative-scope-phase sc))))
+             (scope-set-add (scope-set-remove n sc)
+                            (multi-scope-canonical-representative (representative-scope-owner sc)))
+             n)))
+     (hash-set! normalized-scope-sets scs n)
+     n]))
 
 (struct representative-scope scope (owner   ; a multi-scope for which this one is a phase-specific identity
                                     phase)  ; phase of this scope
@@ -443,6 +460,7 @@
   scs)
 
 (define (scope-place-init!)
+  (set! normalized-scope-sets (make-ephemeron-hasheq))
   (set! interned-scopes-table (make-ephemeron-hasheq))
   (set! interned-scopes-table-lock (make-uninterruptible-lock)))
 

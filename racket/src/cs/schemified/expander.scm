@@ -4016,7 +4016,7 @@
   (lambda (lock_0) (unsafe-uninterruptible-lock-release lock_0)))
 (define cell.1$1_1678 (unsafe-make-place-local #f))
 (define cell.2$8 (unsafe-make-place-local #f))
-(define cell.3$1 (unsafe-make-place-local #f))
+(define cell.3$2 (unsafe-make-place-local #f))
 (define cell.4$1 (unsafe-make-place-local 0))
 (define check-fxvector
   (lambda (v_0)
@@ -11501,6 +11501,7 @@
         (set-multi-scope-phaseless!
          ms_0
          (multi-scope-non-canonical-representatives ms_0))
+        (hash-clear! (unsafe-place-local-ref cell.1$6))
         (clear-resolve-cache!)))))
 (define phaseless-representatives
   (lambda (smss_0)
@@ -11523,36 +11524,59 @@
                  (unsafe-immutable-hash-iterate-next smss_0 i_0))))
             reps_0)))))
      (for-loop_0 null (unsafe-immutable-hash-iterate-first smss_0)))))
+(define cell.1$6 (unsafe-make-place-local (make-ephemeron-hasheq)))
 (define phaseless-normalize-scopes
   (lambda (scs_0 pl-reps_0)
     (if (let ((or-part_0 (not scs_0)))
           (if or-part_0 or-part_0 (null? pl-reps_0)))
       scs_0
-      (letrec*
-       ((for-loop_0
-         (|#%name|
-          for-loop
-          (lambda (scs_1 lst_0)
-            (if (pair? lst_0)
-              (let ((rep_0 (unsafe-car lst_0)))
-                (let ((rest_0 (unsafe-cdr lst_0)))
-                  (let ((scs_2
-                         (let ((scs_2
-                                (if (scope-set-member? scs_1 rep_0)
-                                  (let ((app_0 (scope-set-remove scs_1 rep_0)))
-                                    (scope-set-add
-                                     app_0
-                                     (let ((ms_0
-                                            (representative-scope-owner
-                                             rep_0)))
-                                       (multi-scope-to-scope-at-phase
-                                        ms_0
-                                        0))))
-                                  scs_1)))
-                           (values scs_2))))
-                    (for-loop_0 scs_2 rest_0))))
-              scs_1)))))
-       (for-loop_0 scs_0 pl-reps_0)))))
+      (let ((cond-val_0 (hash-ref (unsafe-place-local-ref cell.1$6) scs_0 #f)))
+        (if cond-val_0
+          cond-val_0
+          (let ((n_0
+                 (let ((lst_0 (scope-set-elems scs_0)))
+                   (letrec*
+                    ((for-loop_0
+                      (|#%name|
+                       for-loop
+                       (lambda (n_0 lst_1)
+                         (if (pair? lst_1)
+                           (let ((sc_0 (unsafe-car lst_1)))
+                             (let ((rest_0 (unsafe-cdr lst_1)))
+                               (let ((n_1
+                                      (let ((n_1
+                                             (if (if (representative-scope?
+                                                      sc_0)
+                                                   (if (multi-scope-phaseless
+                                                        (representative-scope-owner
+                                                         sc_0))
+                                                     (not
+                                                      (eqv?
+                                                       0
+                                                       (representative-scope-phase
+                                                        sc_0)))
+                                                     #f)
+                                                   #f)
+                                               (let ((app_0
+                                                      (scope-set-remove
+                                                       n_0
+                                                       sc_0)))
+                                                 (scope-set-add
+                                                  app_0
+                                                  (let ((ms_0
+                                                         (representative-scope-owner
+                                                          sc_0)))
+                                                    (multi-scope-to-scope-at-phase
+                                                     ms_0
+                                                     0))))
+                                               n_0)))
+                                        (values n_1))))
+                                 (for-loop_0 n_1 rest_0))))
+                           n_0)))))
+                    (for-loop_0 scs_0 lst_0)))))
+            (begin
+              (hash-set! (unsafe-place-local-ref cell.1$6) scs_0 n_0)
+              n_0)))))))
 (define finish_2594
   (make-struct-type-install-properties
    '(representative-scope)
@@ -11864,27 +11888,27 @@
   (lambda (kind_0)
     (let ((id_0 (new-scope-id!)))
       (scope1.1 id_0 (make-scope-key id_0) kind_0 empty-binding-table))))
-(define cell.1$6 (unsafe-make-place-local (make-ephemeron-hasheq)))
-(define cell.2$4 (unsafe-make-place-local (unsafe-make-uninterruptible-lock)))
+(define cell.2$4 (unsafe-make-place-local (make-ephemeron-hasheq)))
+(define cell.3$1 (unsafe-make-place-local (unsafe-make-uninterruptible-lock)))
 (define interned-scope-symbols
   (lambda ()
     (begin
-      (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+      (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
         (unsafe-uninterruptible-lock-acquire lock_0))
-      (let ((keys_0 (hash-keys (unsafe-place-local-ref cell.1$6))))
+      (let ((keys_0 (hash-keys (unsafe-place-local-ref cell.2$4))))
         (begin
-          (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+          (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
             (unsafe-uninterruptible-lock-release lock_0))
           keys_0)))))
 (define interned-scopes
   (lambda ()
     (begin
-      (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+      (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
         (unsafe-uninterruptible-lock-acquire lock_0))
       (let ((table_0 hash2610))
         (let ((scs_0
                (let ((table_1 table_0))
-                 (let ((ht_0 (unsafe-place-local-ref cell.1$6)))
+                 (let ((ht_0 (unsafe-place-local-ref cell.2$4)))
                    (letrec*
                     ((for-loop_0
                       (|#%name|
@@ -11901,14 +11925,15 @@
                            table_2)))))
                     (for-loop_0 table_1 (hash-iterate-first ht_0)))))))
           (begin
-            (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+            (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
               (unsafe-uninterruptible-lock-release lock_0))
             scs_0))))))
 (define scope-place-init!
   (lambda ()
     (begin
       (unsafe-place-local-set! cell.1$6 (make-ephemeron-hasheq))
-      (unsafe-place-local-set! cell.2$4 (unsafe-make-uninterruptible-lock)))))
+      (unsafe-place-local-set! cell.2$4 (make-ephemeron-hasheq))
+      (unsafe-place-local-set! cell.3$1 (unsafe-make-uninterruptible-lock)))))
 (define make-interned-scope
   (lambda (sym_0)
     (let ((make_0
@@ -11922,29 +11947,29 @@
                  'interned
                  empty-binding-table
                  sym_0))))))
-      (let ((cond-val_0 (hash-ref (unsafe-place-local-ref cell.1$6) sym_0 #f)))
+      (let ((cond-val_0 (hash-ref (unsafe-place-local-ref cell.2$4) sym_0 #f)))
         (if cond-val_0
           cond-val_0
           (let ((new_0 (make_0)))
             (begin
-              (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+              (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
                 (unsafe-uninterruptible-lock-acquire lock_0))
               (let ((s_0
                      (let ((or-part_0
                             (hash-ref
-                             (unsafe-place-local-ref cell.1$6)
+                             (unsafe-place-local-ref cell.2$4)
                              sym_0
                              #f)))
                        (if or-part_0
                          or-part_0
                          (begin
                            (hash-set!
-                            (unsafe-place-local-ref cell.1$6)
+                            (unsafe-place-local-ref cell.2$4)
                             sym_0
                             new_0)
                            new_0)))))
                 (begin
-                  (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+                  (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
                     (unsafe-uninterruptible-lock-release lock_0))
                   s_0)))))))))
 (define syntax-has-interned-scope?

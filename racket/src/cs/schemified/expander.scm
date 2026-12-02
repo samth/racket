@@ -4016,7 +4016,7 @@
   (lambda (lock_0) (unsafe-uninterruptible-lock-release lock_0)))
 (define cell.1$1_1678 (unsafe-make-place-local #f))
 (define cell.2$8 (unsafe-make-place-local #f))
-(define cell.3$1 (unsafe-make-place-local #f))
+(define cell.3$2 (unsafe-make-place-local #f))
 (define cell.4$1 (unsafe-make-place-local 0))
 (define check-fxvector
   (lambda (v_0)
@@ -9653,16 +9653,16 @@
 (define-values
  (prop:bulk-binding bulk-binding?$1 bulk-binding-ref)
  (make-struct-type-property 'bulk-binding))
-(define finish_2732
+(define finish_2578
   (make-struct-type-install-properties
    '(bulk-binding-class)
-   4
+   5
    0
    #f
    null
    (current-inspector)
    #f
-   '(0 1 2 3)
+   '(0 1 2 3 4)
    #f
    'bulk-binding-class))
 (define struct:bulk-binding-class
@@ -9673,13 +9673,13 @@
    (|#%nongenerative-uid| bulk-binding-class)
    #f
    #f
-   '(4 . 0)
+   '(5 . 0)
    'make-struct-type
    #f
    #f
    #f
    |#%system-inspector|))
-(define effect_2841 (finish_2732 struct:bulk-binding-class))
+(define effect_2841 (finish_2578 struct:bulk-binding-class))
 (define bulk-binding-class3.1
   (|#%name|
    bulk-binding-class
@@ -9765,6 +9765,23 @@
          3
          s
          'report-shifts))))))
+(define bulk-binding-class-same-source?_2769
+  (|#%name|
+   bulk-binding-class-same-source?
+   (record-accessor struct:bulk-binding-class 4)))
+(define bulk-binding-class-same-source?
+  (|#%name|
+   bulk-binding-class-same-source?
+   (lambda (s)
+     (if (bulk-binding-class?_2308 s)
+       (bulk-binding-class-same-source?_2769 s)
+       ($value
+        (impersonate-ref
+         bulk-binding-class-same-source?_2769
+         struct:bulk-binding-class
+         4
+         s
+         'same-source?))))))
 (define bulk-binding-symbols
   (lambda (b_0 s_0 extra-shifts_0)
     (let ((app_0 (bulk-binding-class-get-symbols (bulk-binding-ref b_0))))
@@ -9949,6 +9966,173 @@
         syms18_0
         sym19_0
         (hash-remove sym-bindings20_0 scopes21_0))))))
+(define binding-table-merge-phaseless
+  (lambda (into_0 from_0 normalize_0)
+    (call-with-values
+     (lambda ()
+       (if (hash? from_0)
+         (values from_0 null)
+         (values
+          (table-with-bulk-bindings-syms from_0)
+          (table-with-bulk-bindings-bulk-bindings from_0))))
+     (lambda (from-syms_0 from-bulks_0)
+       (let ((into-syms_0
+              (|#%name|
+               into-syms
+               (lambda (t_0)
+                 (if (hash? t_0) t_0 (table-with-bulk-bindings-syms t_0))))))
+         (let ((into-bulks_0
+                (|#%name|
+                 into-bulks
+                 (lambda (t_0)
+                   (if (hash? t_0)
+                     null
+                     (table-with-bulk-bindings-bulk-bindings t_0))))))
+           (let ((with-syms_0
+                  (letrec*
+                   ((for-loop_0
+                     (|#%name|
+                      for-loop
+                      (lambda (t_0 i_0)
+                        (if i_0
+                          (call-with-values
+                           (lambda ()
+                             (unsafe-immutable-hash-iterate-key+value
+                              from-syms_0
+                              i_0))
+                           (lambda (sym_0 at-sym_0)
+                             (let ((t_1
+                                    (letrec*
+                                     ((for-loop_1
+                                       (|#%name|
+                                        for-loop
+                                        (lambda (t_1 i_1)
+                                          (if i_1
+                                            (call-with-values
+                                             (lambda ()
+                                               (unsafe-immutable-hash-iterate-key+value
+                                                at-sym_0
+                                                i_1))
+                                             (lambda (scs_0 b_0)
+                                               (let ((t_2
+                                                      (let ((t_2
+                                                             (let ((n_0
+                                                                    (|#%app|
+                                                                     normalize_0
+                                                                     scs_0)))
+                                                               (if (hash-ref
+                                                                    (hash-ref
+                                                                     (into-syms_0
+                                                                      t_1)
+                                                                     sym_0
+                                                                     hash2725)
+                                                                    n_0
+                                                                    #f)
+                                                                 t_1
+                                                                 (binding-table-add
+                                                                  t_1
+                                                                  n_0
+                                                                  sym_0
+                                                                  b_0
+                                                                  #f)))))
+                                                        (values t_2))))
+                                                 (for-loop_1
+                                                  t_2
+                                                  (unsafe-immutable-hash-iterate-next
+                                                   at-sym_0
+                                                   i_1)))))
+                                            t_1)))))
+                                     (for-loop_1
+                                      t_0
+                                      (unsafe-immutable-hash-iterate-first
+                                       at-sym_0)))))
+                               (for-loop_0
+                                t_1
+                                (unsafe-immutable-hash-iterate-next
+                                 from-syms_0
+                                 i_0)))))
+                          t_0)))))
+                   (for-loop_0
+                    into_0
+                    (unsafe-immutable-hash-iterate-first from-syms_0)))))
+             (let ((new-bulks_0
+                    (letrec*
+                     ((for-loop_0
+                       (|#%name|
+                        for-loop
+                        (lambda (new_0 lst_0)
+                          (if (pair? lst_0)
+                            (let ((bba_0 (unsafe-car lst_0)))
+                              (let ((rest_0 (unsafe-cdr lst_0)))
+                                (let ((new_1
+                                       (let ((new_1
+                                              (let ((n_0
+                                                     (|#%app|
+                                                      normalize_0
+                                                      (bulk-binding-at-scopes
+                                                       bba_0))))
+                                                (let ((bulk_0
+                                                       (bulk-binding-at-bulk
+                                                        bba_0)))
+                                                  (let ((same?_0
+                                                         (|#%name|
+                                                          same?
+                                                          (lambda (bba2_0)
+                                                            (if (scope-set=?
+                                                                 n_0
+                                                                 (bulk-binding-at-scopes
+                                                                  bba2_0))
+                                                              (let ((b2_0
+                                                                     (bulk-binding-at-bulk
+                                                                      bba2_0)))
+                                                                (|#%app|
+                                                                 (bulk-binding-class-same-source?
+                                                                  (bulk-binding-ref
+                                                                   bulk_0))
+                                                                 bulk_0
+                                                                 b2_0))
+                                                              #f)))))
+                                                    (if (let ((or-part_0
+                                                               (ormap_2207
+                                                                same?_0
+                                                                (into-bulks_0
+                                                                 with-syms_0))))
+                                                          (if or-part_0
+                                                            or-part_0
+                                                            (ormap_2207
+                                                             same?_0
+                                                             new_0)))
+                                                      new_0
+                                                      (cons
+                                                       (bulk-binding-at2.1
+                                                        n_0
+                                                        bulk_0)
+                                                       new_0)))))))
+                                         (values new_1))))
+                                  (for-loop_0 new_1 rest_0))))
+                            new_0)))))
+                     (for-loop_0 null from-bulks_0))))
+               (if (null? new-bulks_0)
+                 with-syms_0
+                 (if (hash? with-syms_0)
+                   (table-with-bulk-bindings1.1
+                    with-syms_0
+                    with-syms_0
+                    (reverse$1 new-bulks_0))
+                   (if (table-with-bulk-bindings? with-syms_0)
+                     (let ((bulk-bindings72_0
+                            (append
+                             (table-with-bulk-bindings-bulk-bindings
+                              with-syms_0)
+                             (reverse$1 new-bulks_0))))
+                       (table-with-bulk-bindings1.1
+                        (table-with-bulk-bindings-syms with-syms_0)
+                        (table-with-bulk-bindings-syms/serialize with-syms_0)
+                        bulk-bindings72_0))
+                     (raise-argument-error
+                      'struct-copy
+                      "table-with-bulk-bindings?"
+                      with-syms_0))))))))))))
 (define next-state-in-full-binding-table
   (lambda (sym-ht_0 sym-i_0)
     (if sym-i_0
@@ -10446,13 +10630,13 @@
                                                       (cons
                                                        (if (bulk-binding-at?
                                                             bba_0)
-                                                         (let ((scopes72_0
+                                                         (let ((scopes73_0
                                                                 (intern-scopes
                                                                  (bulk-binding-at-scopes
                                                                   bba_0)
                                                                  state_0)))
                                                            (bulk-binding-at2.1
-                                                            scopes72_0
+                                                            scopes73_0
                                                             (bulk-binding-at-bulk
                                                              bba_0)))
                                                          (raise-argument-error
@@ -11306,10 +11490,10 @@
   (|#%name| interned-scope? (record-predicate struct:interned-scope)))
 (define interned-scope-key
   (|#%name| interned-scope-key (record-accessor struct:interned-scope 0)))
-(define finish_2922
+(define finish_2296
   (make-struct-type-install-properties
    '(multi-scope)
-   6
+   7
    0
    #f
    (list
@@ -11428,13 +11612,13 @@
    (|#%nongenerative-uid| multi-scope)
    #t
    #f
-   '(6 . 32)
+   '(7 . 96)
    'make-struct-type
-   (finish_2922 'proc)
-   (finish_2922 'arity)
+   (finish_2296 'proc)
+   (finish_2296 'arity)
    #f
    |#%system-inspector|))
-(define effect_1895 (finish_2922 struct:multi-scope))
+(define effect_1895 (finish_2296 struct:multi-scope))
 (define multi-scope3.1
   (|#%name|
    multi-scope
@@ -11454,14 +11638,18 @@
   (|#%name| multi-scope-label-shifted (record-accessor struct:multi-scope 4)))
 (define multi-scope-phaseless
   (|#%name| multi-scope-phaseless (record-accessor struct:multi-scope 5)))
+(define multi-scope-merged
+  (|#%name| multi-scope-merged (record-accessor struct:multi-scope 6)))
 (define set-multi-scope-phaseless!
   (|#%name| set-multi-scope-phaseless! (record-mutator struct:multi-scope 5)))
+(define set-multi-scope-merged!
+  (|#%name| set-multi-scope-merged! (record-mutator struct:multi-scope 6)))
 (define deserialize-multi-scope
   (lambda (name_0 scopes_0)
     (let ((app_0 (new-deserialize-scope-id!)))
       (let ((app_1 (box scopes_0)))
         (let ((app_2 (box (hasheqv))))
-          (multi-scope3.1 app_0 name_0 app_1 app_2 (box (hash)) #f))))))
+          (multi-scope3.1 app_0 name_0 app_1 app_2 (box (hash)) #f #f))))))
 (define deserialize-phaseless-multi-scope
   (lambda (name_0 scopes_0)
     (let ((ms_0 (deserialize-multi-scope name_0 scopes_0)))
@@ -11501,6 +11689,7 @@
         (set-multi-scope-phaseless!
          ms_0
          (multi-scope-non-canonical-representatives ms_0))
+        (hash-clear! (unsafe-place-local-ref cell.1$6))
         (clear-resolve-cache!)))))
 (define phaseless-representatives
   (lambda (smss_0)
@@ -11523,36 +11712,140 @@
                  (unsafe-immutable-hash-iterate-next smss_0 i_0))))
             reps_0)))))
      (for-loop_0 null (unsafe-immutable-hash-iterate-first smss_0)))))
+(define cell.1$6 (unsafe-make-place-local (make-ephemeron-hasheq)))
 (define phaseless-normalize-scopes
   (lambda (scs_0 pl-reps_0)
     (if (let ((or-part_0 (not scs_0)))
           (if or-part_0 or-part_0 (null? pl-reps_0)))
       scs_0
-      (letrec*
-       ((for-loop_0
-         (|#%name|
-          for-loop
-          (lambda (scs_1 lst_0)
-            (if (pair? lst_0)
-              (let ((rep_0 (unsafe-car lst_0)))
-                (let ((rest_0 (unsafe-cdr lst_0)))
-                  (let ((scs_2
-                         (let ((scs_2
-                                (if (scope-set-member? scs_1 rep_0)
-                                  (let ((app_0 (scope-set-remove scs_1 rep_0)))
-                                    (scope-set-add
+      (let ((cond-val_0 (hash-ref (unsafe-place-local-ref cell.1$6) scs_0 #f)))
+        (if cond-val_0
+          cond-val_0
+          (let ((n_0
+                 (let ((lst_0 (scope-set-elems scs_0)))
+                   (letrec*
+                    ((for-loop_0
+                      (|#%name|
+                       for-loop
+                       (lambda (n_0 lst_1)
+                         (if (pair? lst_1)
+                           (let ((sc_0 (unsafe-car lst_1)))
+                             (let ((rest_0 (unsafe-cdr lst_1)))
+                               (let ((n_1
+                                      (let ((n_1
+                                             (if (if (representative-scope?
+                                                      sc_0)
+                                                   (if (multi-scope-phaseless
+                                                        (representative-scope-owner
+                                                         sc_0))
+                                                     (not
+                                                      (eqv?
+                                                       0
+                                                       (representative-scope-phase
+                                                        sc_0)))
+                                                     #f)
+                                                   #f)
+                                               (let ((app_0
+                                                      (scope-set-remove
+                                                       n_0
+                                                       sc_0)))
+                                                 (scope-set-add
+                                                  app_0
+                                                  (let ((ms_0
+                                                         (representative-scope-owner
+                                                          sc_0)))
+                                                    (multi-scope-to-scope-at-phase
+                                                     ms_0
+                                                     0))))
+                                               n_0)))
+                                        (values n_1))))
+                                 (for-loop_0 n_1 rest_0))))
+                           n_0)))))
+                    (for-loop_0 scs_0 lst_0)))))
+            (begin
+              (hash-set! (unsafe-place-local-ref cell.1$6) scs_0 n_0)
+              n_0)))))))
+(define resolve-binding-table
+  (lambda (sc_0)
+    (let ((ms_0
+           (if (representative-scope? sc_0)
+             (representative-scope-owner sc_0)
+             #f)))
+      (let ((pl_0 (if ms_0 (multi-scope-phaseless ms_0) #f)))
+        (if (if (pair? pl_0) (eqv? 0 (representative-scope-phase sc_0)) #f)
+          (let ((merged_0 (multi-scope-merged ms_0)))
+            (if (if merged_0
+                  (if (let ((app_0 (car (car merged_0))))
+                        (eq? app_0 (scope-binding-table sc_0)))
+                    (letrec*
+                     ((loop_0
+                       (|#%name|
+                        loop
+                        (lambda (pl_1 ts_0)
+                          (let ((or-part_0 (null? pl_1)))
+                            (if or-part_0
+                              or-part_0
+                              (if (let ((app_0 (car ts_0)))
+                                    (eq?
                                      app_0
-                                     (let ((ms_0
-                                            (representative-scope-owner
-                                             rep_0)))
-                                       (multi-scope-to-scope-at-phase
-                                        ms_0
-                                        0))))
-                                  scs_1)))
-                           (values scs_2))))
-                    (for-loop_0 scs_2 rest_0))))
-              scs_1)))))
-       (for-loop_0 scs_0 pl-reps_0)))))
+                                     (scope-binding-table (car pl_1))))
+                                (let ((app_0 (cdr pl_1)))
+                                  (loop_0 app_0 (cdr ts_0)))
+                                #f)))))))
+                     (loop_0 pl_0 (cdr (car merged_0))))
+                    #f)
+                  #f)
+              (cdr merged_0)
+              (let ((tables_0
+                     (let ((app_0 (scope-binding-table sc_0)))
+                       (cons
+                        app_0
+                        (reverse$1
+                         (letrec*
+                          ((for-loop_0
+                            (|#%name|
+                             for-loop
+                             (lambda (fold-var_0 lst_0)
+                               (if (pair? lst_0)
+                                 (let ((r_0 (unsafe-car lst_0)))
+                                   (let ((rest_0 (unsafe-cdr lst_0)))
+                                     (let ((fold-var_1
+                                            (let ((fold-var_1
+                                                   (cons
+                                                    (scope-binding-table r_0)
+                                                    fold-var_0)))
+                                              (values fold-var_1))))
+                                       (for-loop_0 fold-var_1 rest_0))))
+                                 fold-var_0)))))
+                          (for-loop_0 null pl_0)))))))
+                (let ((t_0
+                       (let ((t_0 (let ((t_0 (car tables_0))) t_0)))
+                         (let ((lst_0 (cdr tables_0)))
+                           (letrec*
+                            ((for-loop_0
+                              (|#%name|
+                               for-loop
+                               (lambda (t_1 lst_1)
+                                 (if (pair? lst_1)
+                                   (let ((from_0 (unsafe-car lst_1)))
+                                     (let ((rest_0 (unsafe-cdr lst_1)))
+                                       (let ((t_2
+                                              (let ((t_2
+                                                     (binding-table-merge-phaseless
+                                                      t_1
+                                                      from_0
+                                                      (lambda (scs_0)
+                                                        (phaseless-normalize-scopes
+                                                         scs_0
+                                                         pl_0)))))
+                                                (values t_2))))
+                                         (for-loop_0 t_2 rest_0))))
+                                   t_1)))))
+                            (for-loop_0 t_0 lst_0))))))
+                  (begin
+                    (set-multi-scope-merged! ms_0 (cons tables_0 t_0))
+                    t_0)))))
+          (scope-binding-table sc_0))))))
 (define finish_2594
   (make-struct-type-install-properties
    '(representative-scope)
@@ -11864,27 +12157,27 @@
   (lambda (kind_0)
     (let ((id_0 (new-scope-id!)))
       (scope1.1 id_0 (make-scope-key id_0) kind_0 empty-binding-table))))
-(define cell.1$6 (unsafe-make-place-local (make-ephemeron-hasheq)))
-(define cell.2$4 (unsafe-make-place-local (unsafe-make-uninterruptible-lock)))
+(define cell.2$4 (unsafe-make-place-local (make-ephemeron-hasheq)))
+(define cell.3$1 (unsafe-make-place-local (unsafe-make-uninterruptible-lock)))
 (define interned-scope-symbols
   (lambda ()
     (begin
-      (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+      (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
         (unsafe-uninterruptible-lock-acquire lock_0))
-      (let ((keys_0 (hash-keys (unsafe-place-local-ref cell.1$6))))
+      (let ((keys_0 (hash-keys (unsafe-place-local-ref cell.2$4))))
         (begin
-          (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+          (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
             (unsafe-uninterruptible-lock-release lock_0))
           keys_0)))))
 (define interned-scopes
   (lambda ()
     (begin
-      (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+      (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
         (unsafe-uninterruptible-lock-acquire lock_0))
       (let ((table_0 hash2610))
         (let ((scs_0
                (let ((table_1 table_0))
-                 (let ((ht_0 (unsafe-place-local-ref cell.1$6)))
+                 (let ((ht_0 (unsafe-place-local-ref cell.2$4)))
                    (letrec*
                     ((for-loop_0
                       (|#%name|
@@ -11901,14 +12194,15 @@
                            table_2)))))
                     (for-loop_0 table_1 (hash-iterate-first ht_0)))))))
           (begin
-            (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+            (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
               (unsafe-uninterruptible-lock-release lock_0))
             scs_0))))))
 (define scope-place-init!
   (lambda ()
     (begin
       (unsafe-place-local-set! cell.1$6 (make-ephemeron-hasheq))
-      (unsafe-place-local-set! cell.2$4 (unsafe-make-uninterruptible-lock)))))
+      (unsafe-place-local-set! cell.2$4 (make-ephemeron-hasheq))
+      (unsafe-place-local-set! cell.3$1 (unsafe-make-uninterruptible-lock)))))
 (define make-interned-scope
   (lambda (sym_0)
     (let ((make_0
@@ -11922,29 +12216,29 @@
                  'interned
                  empty-binding-table
                  sym_0))))))
-      (let ((cond-val_0 (hash-ref (unsafe-place-local-ref cell.1$6) sym_0 #f)))
+      (let ((cond-val_0 (hash-ref (unsafe-place-local-ref cell.2$4) sym_0 #f)))
         (if cond-val_0
           cond-val_0
           (let ((new_0 (make_0)))
             (begin
-              (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+              (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
                 (unsafe-uninterruptible-lock-acquire lock_0))
               (let ((s_0
                      (let ((or-part_0
                             (hash-ref
-                             (unsafe-place-local-ref cell.1$6)
+                             (unsafe-place-local-ref cell.2$4)
                              sym_0
                              #f)))
                        (if or-part_0
                          or-part_0
                          (begin
                            (hash-set!
-                            (unsafe-place-local-ref cell.1$6)
+                            (unsafe-place-local-ref cell.2$4)
                             sym_0
                             new_0)
                            new_0)))))
                 (begin
-                  (let ((lock_0 (unsafe-place-local-ref cell.2$4)))
+                  (let ((lock_0 (unsafe-place-local-ref cell.3$1)))
                     (unsafe-uninterruptible-lock-release lock_0))
                   s_0)))))))))
 (define syntax-has-interned-scope?
@@ -11981,6 +12275,7 @@
                     app_1
                     app_2
                     (box (hash))
+                    #f
                     #f)))))))))
     (case-lambda
      (() (new-multi-scope_0 #f))
@@ -13771,7 +14066,7 @@
                                     (let ((sc_0 (unsafe-car lst_1)))
                                       (let ((rest_0 (unsafe-cdr lst_1)))
                                         (let ((table_0
-                                               (scope-binding-table sc_0)))
+                                               (resolve-binding-table sc_0)))
                                           (call-with-values
                                            (lambda ()
                                              (call-with-values
@@ -14013,7 +14308,8 @@
                                        (let ((sc_0 (unsafe-car lst_1)))
                                          (let ((rest_0 (unsafe-cdr lst_1)))
                                            (let ((table_0
-                                                  (scope-binding-table sc_0)))
+                                                  (resolve-binding-table
+                                                   sc_0)))
                                              (call-with-values
                                               (lambda ()
                                                 (call-with-values
@@ -14250,300 +14546,43 @@
                                  best-binding0_0
                                  reps_0)))
                              (lambda (best-scopes1_0 best-binding1_0)
-                               (call-with-values
-                                (lambda ()
-                                  (if (null? pl-reps_0)
-                                    (values best-scopes1_0 best-binding1_0)
-                                    (letrec*
-                                     ((for-loop_0
-                                       (|#%name|
-                                        for-loop
-                                        (lambda (best-scopes_0
-                                                 best-binding_0
-                                                 lst_1)
-                                          (if (pair? lst_1)
-                                            (let ((sc_0 (unsafe-car lst_1)))
-                                              (let ((rest_0
-                                                     (unsafe-cdr lst_1)))
-                                                (let ((table_0
-                                                       (scope-binding-table
-                                                        sc_0)))
-                                                  (call-with-values
-                                                   (lambda ()
-                                                     (call-with-values
-                                                      (lambda ()
-                                                        (if (hash? table_0)
-                                                          (values
-                                                           (hash-ref
-                                                            table_0
-                                                            sym_0
-                                                            hash2725)
-                                                           null)
-                                                          (let ((app_0
-                                                                 (hash-ref
-                                                                  (table-with-bulk-bindings-syms
-                                                                   table_0)
-                                                                  sym_0
-                                                                  hash2725)))
-                                                            (values
-                                                             app_0
-                                                             (table-with-bulk-bindings-bulk-bindings
-                                                              table_0)))))
-                                                      (lambda (ht_0
-                                                               bulk-bindings_0)
-                                                        (let ((s_0 s33_0))
-                                                          (let ((extra-shifts_0
-                                                                 extra-shifts28_0))
-                                                            (let ((s_1 s_0)
-                                                                  (ht_1 ht_0)
-                                                                  (bulk-bindings_1
-                                                                   bulk-bindings_0))
-                                                              (begin
-                                                                #t
-                                                                (letrec*
-                                                                 ((for-loop_1
-                                                                   (|#%name|
-                                                                    for-loop
-                                                                    (lambda (best-scopes_1
-                                                                             best-binding_1
-                                                                             i_0)
-                                                                      (if (not
-                                                                           (null?
-                                                                            i_0))
-                                                                        (let ((raw-b-scopes_0
-                                                                               (if (pair?
-                                                                                    i_0)
-                                                                                 (bulk-binding-at-scopes
-                                                                                  (car
-                                                                                   i_0))
-                                                                                 (hash-iterate-key
-                                                                                  ht_1
-                                                                                  i_0))))
-                                                                          (let ((binding_0
-                                                                                 (if (pair?
-                                                                                      i_0)
-                                                                                   (let ((bulk_0
-                                                                                          (bulk-binding-at-bulk
-                                                                                           (car
-                                                                                            i_0))))
-                                                                                     (let ((b-info_0
-                                                                                            (if (symbol-interned?
-                                                                                                 sym_0)
-                                                                                              (hash-ref
-                                                                                               (bulk-binding-symbols
-                                                                                                bulk_0
-                                                                                                s_1
-                                                                                                extra-shifts_0)
-                                                                                               sym_0
-                                                                                               #f)
-                                                                                              #f)))
-                                                                                       (if b-info_0
-                                                                                         (|#%app|
-                                                                                          (bulk-binding-class-create
-                                                                                           (bulk-binding-ref
-                                                                                            bulk_0))
-                                                                                          bulk_0
-                                                                                          b-info_0
-                                                                                          sym_0)
-                                                                                         #f)))
-                                                                                   (hash-iterate-value
-                                                                                    ht_1
-                                                                                    i_0))))
-                                                                            (let ((raw-b-scopes_1
-                                                                                   raw-b-scopes_0))
-                                                                              (let ((id*_0
-                                                                                     (if (null?
-                                                                                          pl-reps_0)
-                                                                                       raw-b-scopes_1
-                                                                                       (phaseless-normalize-scopes
-                                                                                        raw-b-scopes_1
-                                                                                        pl-reps_0))))
-                                                                                (call-with-values
-                                                                                 (lambda ()
-                                                                                   (letrec*
-                                                                                    ((for-loop_2
-                                                                                      (|#%name|
-                                                                                       for-loop
-                                                                                       (lambda (best-scopes_2
-                                                                                                best-binding_2)
-                                                                                         (call-with-values
-                                                                                          (lambda ()
-                                                                                            (if (if id*_0
-                                                                                                  (if binding_0
-                                                                                                    (scope-set-subset-of-union?
-                                                                                                     id*_0
-                                                                                                     scs_0
-                                                                                                     reps_0)
-                                                                                                    #f)
-                                                                                                  #f)
-                                                                                              (call-with-values
-                                                                                               (lambda ()
-                                                                                                 (if (pair?
-                                                                                                      best-scopes_2)
-                                                                                                   (if (letrec*
-                                                                                                        ((for-loop_3
-                                                                                                          (|#%name|
-                                                                                                           for-loop
-                                                                                                           (lambda (result_0
-                                                                                                                    lst_2)
-                                                                                                             (if (pair?
-                                                                                                                  lst_2)
-                                                                                                               (let ((amb-scopes_0
-                                                                                                                      (unsafe-car
-                                                                                                                       lst_2)))
-                                                                                                                 (let ((rest_1
-                                                                                                                        (unsafe-cdr
-                                                                                                                         lst_2)))
-                                                                                                                   (let ((result_1
-                                                                                                                          (let ((result_1
-                                                                                                                                 (scope-set-subset?
-                                                                                                                                  amb-scopes_0
-                                                                                                                                  id*_0)))
-                                                                                                                            (values
-                                                                                                                             result_1))))
-                                                                                                                     (if (if (not
-                                                                                                                              (let ((x_0
-                                                                                                                                     (list
-                                                                                                                                      amb-scopes_0)))
-                                                                                                                                (not
-                                                                                                                                 result_1)))
-                                                                                                                           #t
-                                                                                                                           #f)
-                                                                                                                       (for-loop_3
-                                                                                                                        result_1
-                                                                                                                        rest_1)
-                                                                                                                       result_1))))
-                                                                                                               result_0)))))
-                                                                                                        (for-loop_3
-                                                                                                         #t
-                                                                                                         best-scopes_2))
-                                                                                                     (values
-                                                                                                      id*_0
-                                                                                                      binding_0)
-                                                                                                     (values
-                                                                                                      (cons
-                                                                                                       id*_0
-                                                                                                       best-scopes_2)
-                                                                                                      #f))
-                                                                                                   (if (not
-                                                                                                        best-scopes_2)
-                                                                                                     (values
-                                                                                                      id*_0
-                                                                                                      binding_0)
-                                                                                                     (if (scope-set-subset?
-                                                                                                          id*_0
-                                                                                                          best-scopes_2)
-                                                                                                       (values
-                                                                                                        best-scopes_2
-                                                                                                        best-binding_2)
-                                                                                                       (if (scope-set-subset?
-                                                                                                            best-scopes_2
-                                                                                                            id*_0)
-                                                                                                         (values
-                                                                                                          id*_0
-                                                                                                          binding_0)
-                                                                                                         (values
-                                                                                                          (list
-                                                                                                           best-scopes_2
-                                                                                                           id*_0)
-                                                                                                          #f))))))
-                                                                                               (lambda (best-scopes_3
-                                                                                                        best-binding_3)
-                                                                                                 (values
-                                                                                                  best-scopes_3
-                                                                                                  best-binding_3)))
-                                                                                              (values
-                                                                                               best-scopes_2
-                                                                                               best-binding_2)))
-                                                                                          (lambda (best-scopes_3
-                                                                                                   best-binding_3)
-                                                                                            (values
-                                                                                             best-scopes_3
-                                                                                             best-binding_3)))))))
-                                                                                    (for-loop_2
-                                                                                     best-scopes_1
-                                                                                     best-binding_1)))
-                                                                                 (lambda (best-scopes_2
-                                                                                          best-binding_2)
-                                                                                   (for-loop_1
-                                                                                    best-scopes_2
-                                                                                    best-binding_2
-                                                                                    (if (pair?
-                                                                                         i_0)
-                                                                                      (cdr
-                                                                                       i_0)
-                                                                                      (let ((or-part_0
-                                                                                             (hash-iterate-next
-                                                                                              ht_1
-                                                                                              i_0)))
-                                                                                        (if or-part_0
-                                                                                          or-part_0
-                                                                                          bulk-bindings_1))))))))))
-                                                                        (values
-                                                                         best-scopes_1
-                                                                         best-binding_1))))))
-                                                                 (for-loop_1
-                                                                  best-scopes_0
-                                                                  best-binding_0
-                                                                  (let ((or-part_0
-                                                                         (hash-iterate-first
-                                                                          ht_1)))
-                                                                    (if or-part_0
-                                                                      or-part_0
-                                                                      bulk-bindings_1)))))))))))
-                                                   (lambda (best-scopes_1
-                                                            best-binding_1)
-                                                     (for-loop_0
-                                                      best-scopes_1
-                                                      best-binding_1
-                                                      rest_0))))))
-                                            (values
-                                             best-scopes_0
-                                             best-binding_0))))))
-                                     (for-loop_0
-                                      best-scopes1_0
-                                      best-binding1_0
-                                      pl-reps_0))))
-                                (lambda (best-scopes_0 best-binding_0)
-                                  (if (pair? best-scopes_0)
-                                    (if (fallback? smss_0)
-                                      (fallback-loop_0 (fallback-rest smss_0))
-                                      ambiguous-value25_0)
-                                    (if best-scopes_0
-                                      (begin
-                                        (resolve-cache-set!
-                                         sym_0
-                                         phase34_0
-                                         scs_0
-                                         (fallback-first smss_0)
-                                         best-binding_0)
-                                        (if (let ((or-part_0
-                                                   (not exactly?26_0)))
-                                              (if or-part_0
-                                                or-part_0
-                                                (let ((app_0
-                                                       (+
-                                                        (scope-set-count scs_0)
-                                                        (length reps_0))))
-                                                  (eqv?
-                                                   app_0
-                                                   (scope-set-count
-                                                    best-scopes_0)))))
-                                          (if get-scopes?27_0
-                                            best-scopes_0
-                                            best-binding_0)
-                                          #f))
-                                      (begin
-                                        (resolve-cache-set!
-                                         sym_0
-                                         phase34_0
-                                         scs_0
-                                         (fallback-first smss_0)
-                                         kw2450)
-                                        (if (fallback? smss_0)
-                                          (fallback-loop_0
-                                           (fallback-rest smss_0))
-                                          #f)))))))))))))))))))
+                               (if (pair? best-scopes1_0)
+                                 (if (fallback? smss_0)
+                                   (fallback-loop_0 (fallback-rest smss_0))
+                                   ambiguous-value25_0)
+                                 (if best-scopes1_0
+                                   (begin
+                                     (resolve-cache-set!
+                                      sym_0
+                                      phase34_0
+                                      scs_0
+                                      (fallback-first smss_0)
+                                      best-binding1_0)
+                                     (if (let ((or-part_0 (not exactly?26_0)))
+                                           (if or-part_0
+                                             or-part_0
+                                             (let ((app_0
+                                                    (+
+                                                     (scope-set-count scs_0)
+                                                     (length reps_0))))
+                                               (eqv?
+                                                app_0
+                                                (scope-set-count
+                                                 best-scopes1_0)))))
+                                       (if get-scopes?27_0
+                                         best-scopes1_0
+                                         best-binding1_0)
+                                       #f))
+                                   (begin
+                                     (resolve-cache-set!
+                                      sym_0
+                                      phase34_0
+                                      scs_0
+                                      (fallback-first smss_0)
+                                      kw2450)
+                                     (if (fallback? smss_0)
+                                       (fallback-loop_0 (fallback-rest smss_0))
+                                       #f)))))))))))))))))
           (fallback-loop_0 (syntax-shifted-multi-scopes s33_0))))))))
 (define representatives-at-phase
   (lambda (smss_0 phase_0)
@@ -15591,7 +15630,7 @@
                 unsafe-undefined
                 unsafe-undefined
                 binding_0)))))))))
-(define finish_2524
+(define finish_2937
   (make-struct-type-install-properties
    '(bulk-binding)
    8
@@ -15748,7 +15787,28 @@
                             (values))))))
                      (for-loop_0 (hash-iterate-first provides_0)))
                     (void))
-                  (void))))))))))
+                  (void)))))))
+      (lambda (b_0 b2_0)
+        (if (bulk-binding? b2_0)
+          (if (let ((app_0 (bulk-binding-provides b_0)))
+                (eq? app_0 (bulk-binding-provides b2_0)))
+            (if (let ((or-part_0
+                       (eq? (bulk-binding-mpi b_0) (bulk-binding-mpi b2_0))))
+                  (if or-part_0
+                    or-part_0
+                    (equal? (bulk-binding-mpi b_0) (bulk-binding-mpi b2_0))))
+              (if (eq? (bulk-binding-prefix b_0) (bulk-binding-prefix b2_0))
+                (if (equal?
+                     (bulk-binding-excepts b_0)
+                     (bulk-binding-excepts b2_0))
+                  (equal?
+                   (bulk-binding-provide-phase+space b_0)
+                   (bulk-binding-provide-phase+space b2_0))
+                  #f)
+                #f)
+              #f)
+            #f)
+          #f)))))
    (current-inspector)
    #f
    '(1 2 4 5 6 7)
@@ -15764,11 +15824,11 @@
    #f
    '(8 . 9)
    'make-struct-type
-   (finish_2524 'proc)
-   (finish_2524 'arity)
+   (finish_2937 'proc)
+   (finish_2937 'arity)
    #f
    |#%system-inspector|))
-(define effect_2834 (finish_2524 struct:bulk-binding))
+(define effect_2834 (finish_2937 struct:bulk-binding))
 (define bulk-binding12.1
   (|#%name|
    bulk-binding
@@ -17992,7 +18052,7 @@
                   (max 3 len_0)))
                (format "~.s" (->datum v_0)))
               (format "~s" (->datum v_0))))))))))
-(define finish_2923
+(define finish_2922
   (make-struct-type-install-properties
    '(module-use)
    2
@@ -18046,11 +18106,11 @@
    #f
    '(2 . 0)
    'make-struct-type
-   (finish_2923 'proc)
-   (finish_2923 'arity)
+   (finish_2922 'proc)
+   (finish_2922 'arity)
    #f
    |#%system-inspector|))
-(define effect_2097 (finish_2923 struct:module-use))
+(define effect_2097 (finish_2922 struct:module-use))
 (define module-use1.1
   (|#%name|
    module-use
@@ -20842,7 +20902,7 @@
                   (lambda (s_0) (error "bad syntax:" s_0)))))
             (lambda (t_0) v_0))))))))
 (define 1/make-set!-transformer
-  (let ((finish938
+  (let ((finish942
          (make-struct-type-install-properties
           '(set!-transformer)
           1
@@ -20864,11 +20924,11 @@
             #f
             '(1 . 0)
             'make-struct-type
-            (finish938 'proc)
-            (finish938 'arity)
+            (finish942 'proc)
+            (finish942 'arity)
             #f
             |#%system-inspector|)))
-      (let ((effect939 (finish938 struct:set!-transformer_0)))
+      (let ((effect943 (finish942 struct:set!-transformer_0)))
         (let ((set!-transformer1_0
                (|#%name|
                 set!-transformer

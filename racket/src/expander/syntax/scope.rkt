@@ -190,7 +190,8 @@
                      scopes   ; box of table: phase -> representative-scope
                      shifted  ; box of table: interned shifted-multi-scopes for non-label phases
                      label-shifted ; box of table: interned shifted-multi-scopes for label phases
-                     [phaseless #:mutable]) ; #f or list of non-canonical representatives; see below
+                     [phaseless #:mutable] ; #f or list of non-canonical representatives; see below
+                     [merged #:mutable]) ; #f or (cons canonical-table merged-table); see below
   #:authentic
   #:sealed
   #:property prop:serialize
@@ -230,7 +231,7 @@
         (reach sc bulk-shifts)))))
 
 (define (deserialize-multi-scope name scopes)
-  (multi-scope (new-deserialize-scope-id!) name (box scopes) (box (hasheqv)) (box (hash)) #f))
+  (multi-scope (new-deserialize-scope-id!) name (box scopes) (box (hasheqv)) (box (hash)) #f #f))
 
 (define (deserialize-phaseless-multi-scope name scopes)
   (define ms (deserialize-multi-scope name scopes))
@@ -262,7 +263,8 @@
   (define ms (shifted-multi-scope-multi-scope sms))
   (multi-scope-canonical-representative ms) ; make sure it exists
   (set-multi-scope-phaseless! ms (multi-scope-non-canonical-representatives ms))
-  ;; Cached resolutions may be wrong now:
+  ;; Cached resolutions and normalizations may be wrong now:
+  (hash-clear! normalized-scope-sets)
   (clear-resolve-cache!))
 
 (define (shifted-multi-scope-phaseless? sms)
@@ -277,17 +279,68 @@
         (append l reps)
         reps)))
 
-;; Replace any representative in `pl-reps` within `scs` by the
-;; corresponding canonical representative
+;; Replace each non-canonical representative of a phaseless
+;; multi-scope within `scs` by the corresponding canonical
+;; representative; `pl-reps` only says whether any are relevant.
+;; The result depends only on `scs`. (An identifier without a given phaseless multi-scope
+;; has neither its canonical nor its non-canonical representatives,
+;; so replacing them doesn't change whether `scs` is a subset of the
+;; identifier's scopes.) That makes the result cacheable per set, and
+;; binding tables keep returning the same sets, so most calls are a
+;; table lookup instead of a remove and an add. The table must be an
+;; ephemeron table, since a set that needs no change maps to itself.
+(define-place-local normalized-scope-sets (make-ephemeron-hasheq))
+
 (define (phaseless-normalize-scopes scs pl-reps)
   (cond
     [(or (not scs) (null? pl-reps)) scs]
+    [(hash-ref normalized-scope-sets scs #f) => (lambda (n) n)]
     [else
-     (for/fold ([scs scs]) ([rep (in-list pl-reps)])
-       (if (scope-set-member? scs rep)
-           (scope-set-add (scope-set-remove scs rep)
-                          (multi-scope-canonical-representative (representative-scope-owner rep)))
-           scs))]))
+     (define n
+       (for/fold ([n scs]) ([sc (in-scope-set scs)])
+         (if (and (representative-scope? sc)
+                  (multi-scope-phaseless (representative-scope-owner sc))
+                  (not (eqv? 0 (representative-scope-phase sc))))
+             (scope-set-add (scope-set-remove n sc)
+                            (multi-scope-canonical-representative (representative-scope-owner sc)))
+             n)))
+     (hash-set! normalized-scope-sets scs n)
+     n]))
+
+;; For resolving, the binding table of a phaseless multi-scope's
+;; canonical representative is merged with the tables of the
+;; non-canonical representatives (normalized), so that `resolve`
+;; checks each phase's bindings in one table instead of checking
+;; the canonical table plus each other representative's table, and
+;; so that bindings that are the same at all phases (as the phaseless
+;; check guarantees) are found once instead of once per phase. The
+;; merged table is used only for resolving; the representatives keep
+;; their own tables for adding bindings and for serialization. The
+;; merge is computed on demand and recomputed if any of the tables
+;; changes.
+(define (resolve-binding-table sc)
+  (define ms (and (representative-scope? sc)
+                  (representative-scope-owner sc)))
+  (define pl (and ms (multi-scope-phaseless ms)))
+  (cond
+    [(and (pair? pl) (eqv? 0 (representative-scope-phase sc)))
+     (define merged (multi-scope-merged ms))
+     (cond
+       [(and merged
+             (eq? (car (car merged)) (scope-binding-table sc))
+             (let loop ([pl pl] [ts (cdr (car merged))])
+               (or (null? pl)
+                   (and (eq? (car ts) (scope-binding-table (car pl)))
+                        (loop (cdr pl) (cdr ts))))))
+        (cdr merged)]
+       [else
+        (define tables (cons (scope-binding-table sc)
+                             (for/list ([r (in-list pl)]) (scope-binding-table r))))
+        (define t (for/fold ([t (car tables)]) ([from (in-list (cdr tables))])
+                    (binding-table-merge-phaseless t from (lambda (scs) (phaseless-normalize-scopes scs pl)))))
+        (set-multi-scope-merged! ms (cons tables t))
+        t])]
+    [else (scope-binding-table sc)]))
 
 (struct representative-scope scope (owner   ; a multi-scope for which this one is a phase-specific identity
                                     phase)  ; phase of this scope
@@ -443,6 +496,7 @@
   scs)
 
 (define (scope-place-init!)
+  (set! normalized-scope-sets (make-ephemeron-hasheq))
   (set! interned-scopes-table (make-ephemeron-hasheq))
   (set! interned-scopes-table-lock (make-uninterruptible-lock)))
 
@@ -471,7 +525,7 @@
     (interned-scope? sc)))
 
 (define (new-multi-scope [name #f])
-  (intern-shifted-multi-scope 0 (multi-scope (new-scope-id!) name (box (hasheqv)) (box (hasheqv)) (box (hash)) #f)))
+  (intern-shifted-multi-scope 0 (multi-scope (new-scope-id!) name (box (hasheqv)) (box (hasheqv)) (box (hash)) #f #f)))
 
 (define (multi-scope-to-scope-at-phase ms phase)
   ;; Get the identity of `ms` at phase`
@@ -1127,7 +1181,7 @@
       (define-syntax-rule (candidates sc-seq init-scopes init-binding)
         (for*/fold ([best-scopes init-scopes] [best-binding init-binding])
                    ([sc sc-seq]
-                    [(raw-b-scopes binding) (in-binding-table sym (scope-binding-table sc) s extra-shifts)]
+                    [(raw-b-scopes binding) (in-binding-table sym (resolve-binding-table sc) s extra-shifts)]
                     [b-scopes (in-value (if (null? pl-reps)
                                             raw-b-scopes
                                             (phaseless-normalize-scopes raw-b-scopes pl-reps)))]
@@ -1156,10 +1210,10 @@
         (candidates (in-scope-set scs) #f #f))
       (define-values (best-scopes1 best-binding1)
         (candidates (in-list reps) best-scopes0 best-binding0))
+      ;; The non-canonical representatives of phaseless multi-scopes
+      ;; are covered by `resolve-binding-table` for the canonical ones
       (define-values (best-scopes best-binding)
-        (if (null? pl-reps)
-            (values best-scopes1 best-binding1)
-            (candidates (in-list pl-reps) best-scopes1 best-binding1)))
+        (values best-scopes1 best-binding1))
       (cond
        [(pair? best-scopes) ; => ambiguous
         (if (fallback? smss)

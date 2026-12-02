@@ -144,7 +144,20 @@
        (for* ([binding/p (in-hash-values provides)])
          (define binding (provided-as-binding binding/p))
          (when (binding-shift-report? binding)
-           ((binding-shift-report-ref binding) binding more-bulk-shifts report-shifts))))))
+           ((binding-shift-report-ref binding) binding more-bulk-shifts report-shifts)))))
+   ;; same-source?
+   (lambda (b b2)
+     (and (bulk-binding? b2)
+          ;; `equal?` on module path indices ignores how a self-relative
+          ;; index resolves, so also require the same provides table (or
+          ;; neither loaded yet); a demodularized module keeps distinct
+          ;; provides tables for bulk bindings with equal-looking indices
+          (eq? (bulk-binding-provides b) (bulk-binding-provides b2))
+          (or (eq? (bulk-binding-mpi b) (bulk-binding-mpi b2))
+              (equal? (bulk-binding-mpi b) (bulk-binding-mpi b2)))
+          (eq? (bulk-binding-prefix b) (bulk-binding-prefix b2))
+          (equal? (bulk-binding-excepts b) (bulk-binding-excepts b2))
+          (equal? (bulk-binding-provide-phase+space b) (bulk-binding-provide-phase+space b2)))))
   #:property prop:serialize
   ;; Serialization normally drops the `provides` table and the providing module's `self`,
   ;; but we can perserve the `provides` table (making the bulk binding no longer dependent

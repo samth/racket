@@ -32,6 +32,7 @@
          
          binding-table-symbols
          binding-table-interned-scope-keys
+         binding-table-merge-phaseless
 
          prop:bulk-binding
          (struct-out bulk-binding-class)
@@ -88,7 +89,8 @@
 (struct bulk-binding-class (get-symbols     ; bulk-binding list-of-shift -> sym -> binding-info
                             create          ; bulk-binding -> binding-info sym -> binding
                             modname         ; bulk-binding list-of-shift -> resolved-module-path
-                            report-shifts)) ; bulk-binding list-of-shift report-callback -> any
+                            report-shifts   ; bulk-binding list-of-shift report-callback -> any
+                            same-source?))  ; bulk-binding bulk-binding -> boolean, ignoring phase shift
 (define (bulk-binding-symbols b s extra-shifts)
   ;; Providing the identifier `s` supports its shifts
   ((bulk-binding-class-get-symbols (bulk-binding-ref b))
@@ -203,6 +205,53 @@
      syms]
     [else
      (hash-set syms sym (hash-remove sym-bindings scopes))]))
+
+;; ----------------------------------------
+
+;; Merge the bindings of `from` into `into` for a phaseless
+;; multi-scope: `normalize` maps a scope set in `from` to use the
+;; canonical representative. A merged binding is dropped if `into`
+;; already has an entry for the same symbol and normalized scope set;
+;; a bulk binding is dropped if `into` has one at the same normalized
+;; scopes from the same source (differing only in phase shift), since
+;; the phaseless check guarantees that it would supply the same
+;; bindings. Merged bulk bindings go after `into`'s own, so they have
+;; lower priority.
+(define (binding-table-merge-phaseless into from normalize)
+  (define-values (from-syms from-bulks)
+    (if (hash? from)
+        (values from null)
+        (values (table-with-bulk-bindings-syms from)
+                (table-with-bulk-bindings-bulk-bindings from))))
+  (define (into-syms t) (if (hash? t) t (table-with-bulk-bindings-syms t)))
+  (define (into-bulks t) (if (hash? t) null (table-with-bulk-bindings-bulk-bindings t)))
+  (define with-syms
+    (for*/fold ([t into]) ([(sym at-sym) (in-immutable-hash from-syms)]
+                           [(scs b) (in-immutable-hash at-sym)])
+      (define n (normalize scs))
+      (if (hash-ref (hash-ref (into-syms t) sym #hash()) n #f)
+          t
+          (binding-table-add t n sym b #f))))
+  (define new-bulks
+    (for/fold ([new null]) ([bba (in-list from-bulks)])
+      (define n (normalize (bulk-binding-at-scopes bba)))
+      (define bulk (bulk-binding-at-bulk bba))
+      (define (same? bba2)
+        (and (scope-set=? n (bulk-binding-at-scopes bba2))
+             (let ([b2 (bulk-binding-at-bulk bba2)])
+               ((bulk-binding-class-same-source? (bulk-binding-ref bulk)) bulk b2))))
+      (if (or (ormap same? (into-bulks with-syms))
+              (ormap same? new))
+          new
+          (cons (bulk-binding-at n bulk) new))))
+  (cond
+    [(null? new-bulks) with-syms]
+    [(hash? with-syms)
+     (table-with-bulk-bindings with-syms with-syms (reverse new-bulks))]
+    [else
+     (struct-copy table-with-bulk-bindings with-syms
+                  [bulk-bindings (append (table-with-bulk-bindings-bulk-bindings with-syms)
+                                         (reverse new-bulks))])]))
 
 ;; ----------------------------------------
 

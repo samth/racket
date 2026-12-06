@@ -114,7 +114,7 @@
        [else
         (values #f #f)]))))
 
-(define (add who db-file elems filename pkg callback)
+(define (add who db-file elems filename pkg callback #:clear [clear-statement #f])
   (call-with-database
    who
    db-file
@@ -122,6 +122,8 @@
    (lambda (db)
      (prepare-tables db)
      (define pathid (filename->pathid db filename #:pkg pkg))
+     (when clear-statement
+       (query-exec db clear-statement pathid))
      (for ([p (in-list elems)])
        (define stag (->string p))
        (callback db stag pathid)))))
@@ -137,9 +139,13 @@
      (query-exec db statement
                  pathid))))
 
-(define (doc-db-add-provides db-file provides filename #:pkg [pkg #f])
+(define (doc-db-add-provides db-file provides filename #:pkg [pkg #f]
+                             #:clear? [clear? #f])
+  ;; With `clear?`, readers never see the old provides gone and the
+  ;; new ones not yet added:
   (add 'doc-db-add-provides
        db-file provides filename pkg
+       #:clear (and clear? "DELETE FROM documented WHERE pathid=$1")
        (lambda (db stag pathid)
          (query-exec db "INSERT INTO documented VALUES ($1, $2)"
                      stag

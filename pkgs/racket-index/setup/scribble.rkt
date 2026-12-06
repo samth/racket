@@ -1546,8 +1546,7 @@
           (call-with-lock
            lock
            (lambda ()
-             (doc-db-clear-provides db-file filename #:pkg pkg)
-             (doc-db-add-provides db-file provides filename #:pkg pkg)
+             (doc-db-add-provides db-file provides filename #:pkg pkg #:clear? #t)
              (doc-db-set-provides-timestamp db-file filename #:pkg pkg
                                             (file-or-directory-modify-seconds filename)))))))
     ;; For each ".html" file, check for a reference to "local-redirect.js",
@@ -1825,8 +1824,7 @@
               (call-with-lock
                lock
                (lambda ()
-                 (doc-db-clear-provides db-file filename #:pkg pkg)
-                 (doc-db-add-provides db-file provides filename #:pkg pkg))))
+                 (doc-db-add-provides db-file provides filename #:pkg pkg #:clear? #t))))
             (lambda (filename)
               (call-with-lock
                lock

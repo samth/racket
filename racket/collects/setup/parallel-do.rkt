@@ -163,7 +163,7 @@
     (define/public (get-id) id) 
     (define/public (get-out) pl)
     (define/public (kill) #f)
-    (define/public (break) (place-break pl))
+    (define/public (break) (place-kill pl))
     (define/public (wait) (place-wait pl))
     (super-new))) 
 

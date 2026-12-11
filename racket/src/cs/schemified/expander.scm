@@ -287,7 +287,7 @@
 (define kw2910 (string->keyword "empty-namespace"))
 (define kw2838 (string->keyword "unsafe"))
 (define kw3274 (string->keyword "unlimited-compile"))
-(define hash2757
+(define hash2758
   (hash
    'block->letrec
    '3
@@ -50490,8 +50490,38 @@
                        (for-loop_0 (hash-iterate-first bundles_0)))
                       (void)
                       (replace-linklet-bundles c_0 '() recompileds_0))))))
-             (1/compiled-expression-recompile
-              (compiled-in-memory-linklet-directory c_0)))))))))
+             (if (not-serializable? (compiled-in-memory-linklet-directory c_0))
+               c_0
+               (1/compiled-expression-recompile
+                (compiled-in-memory-linklet-directory c_0))))))))))
+(define not-serializable?
+  (lambda (ld_0)
+    (let ((ht_0 (extract-linklet-bundles ld_0 '() hash2725)))
+      (letrec*
+       ((for-loop_0
+         (|#%name|
+          for-loop
+          (lambda (result_0 i_0)
+            (if i_0
+              (let ((b_0 (hash-iterate-value ht_0 i_0)))
+                (let ((result_1
+                       (let ((result_1
+                              (let ((h_0 (linklet-bundle->hash$1 b_0)))
+                                (let ((or-part_0
+                                       (eq?
+                                        'in-memory
+                                        (hash-ref h_0 'decl #f))))
+                                  (if or-part_0
+                                    or-part_0
+                                    (if (hash-ref h_0 'original-phase #f)
+                                      (not (hash-ref h_0 'link #f))
+                                      #f))))))
+                         (values result_1))))
+                  (if (if (not (let ((x_0 (list b_0))) result_1)) #t #f)
+                    (for-loop_0 result_1 (hash-iterate-next ht_0 i_0))
+                    result_1)))
+              result_0)))))
+       (for-loop_0 #f (hash-iterate-first ht_0))))))
 (define extract-linklet-bundles
   (lambda (c_0 rev-path_0 accum_0)
     (if (linklet-bundle?$1 c_0)
@@ -50610,426 +50640,456 @@
 (define recompile-bundle
   (lambda (b_0 get-submodule-recompiled_0 ns_0 target-machine_0)
     (let ((orig-h_0 (linklet-bundle->hash$1 b_0)))
-      (let ((table_0 hash2610))
-        (let ((h_0
-               (let ((table_1 table_0))
-                 (letrec*
-                  ((for-loop_0
-                    (|#%name|
-                     for-loop
-                     (lambda (table_2 i_0)
-                       (if i_0
-                         (call-with-values
-                          (lambda () (hash-iterate-key+value orig-h_0 i_0))
-                          (lambda (k_0 v_0)
-                            (let ((table_3
-                                   (let ((table_3
-                                          (call-with-values
-                                           (lambda ()
-                                             (if (if (not (exact-integer? k_0))
-                                                   (correlated-linklet? v_0)
-                                                   #f)
-                                               (values
-                                                k_0
-                                                (force-compile-linklet v_0))
-                                               (values k_0 v_0)))
-                                           (lambda (key_0 val_0)
-                                             (hash-set table_2 key_0 val_0)))))
-                                     (values table_3))))
-                              (for-loop_0
-                               table_3
-                               (hash-iterate-next orig-h_0 i_0)))))
-                         table_2)))))
-                  (for-loop_0 table_1 (hash-iterate-first orig-h_0))))))
-          (let ((can-eval-compiled?_0
-                 (eq? target-machine_0 (system-type 'target-machine))))
-            (let ((eval-metadata-linklet_0
-                   (|#%name|
-                    eval-metadata-linklet
-                    (lambda (key_0)
-                      (if can-eval-compiled?_0
-                        (eval-linklet (hash-ref h_0 key_0))
-                        (eval-correlated-linklet
-                         (hash-ref orig-h_0 key_0)))))))
-              (let ((data-instance_0
-                     (let ((app_0 (eval-metadata-linklet_0 'data)))
+      (if (hash-ref orig-h_0 'decl #f)
+        (recompile-module-bundle
+         orig-h_0
+         get-submodule-recompiled_0
+         ns_0
+         target-machine_0)
+        (recompiled1.1
+         (1/hash->linklet-bundle
+          (let ((table_0 hash2610))
+            (let ((table_1 table_0))
+              (letrec*
+               ((for-loop_0
+                 (|#%name|
+                  for-loop
+                  (lambda (table_2 i_0)
+                    (if i_0
+                      (call-with-values
+                       (lambda () (hash-iterate-key+value orig-h_0 i_0))
+                       (lambda (k_0 v_0)
+                         (let ((table_3
+                                (let ((table_3
+                                       (let ((val_0
+                                              (if (correlated-linklet? v_0)
+                                                (force-compile-linklet v_0)
+                                                v_0)))
+                                         (hash-set table_2 k_0 val_0))))
+                                  (values table_3))))
+                           (for-loop_0
+                            table_3
+                            (hash-iterate-next orig-h_0 i_0)))))
+                      table_2)))))
+               (for-loop_0 table_1 (hash-iterate-first orig-h_0))))))
+         #f
+         #f)))))
+(define recompile-module-bundle
+  (lambda (orig-h_0 get-submodule-recompiled_0 ns_0 target-machine_0)
+    (let ((table_0 hash2610))
+      (let ((h_0
+             (let ((table_1 table_0))
+               (letrec*
+                ((for-loop_0
+                  (|#%name|
+                   for-loop
+                   (lambda (table_2 i_0)
+                     (if i_0
+                       (call-with-values
+                        (lambda () (hash-iterate-key+value orig-h_0 i_0))
+                        (lambda (k_0 v_0)
+                          (let ((table_3
+                                 (let ((table_3
+                                        (call-with-values
+                                         (lambda ()
+                                           (if (if (not (exact-integer? k_0))
+                                                 (correlated-linklet? v_0)
+                                                 #f)
+                                             (values
+                                              k_0
+                                              (force-compile-linklet v_0))
+                                             (values k_0 v_0)))
+                                         (lambda (key_0 val_0)
+                                           (hash-set table_2 key_0 val_0)))))
+                                   (values table_3))))
+                            (for-loop_0
+                             table_3
+                             (hash-iterate-next orig-h_0 i_0)))))
+                       table_2)))))
+                (for-loop_0 table_1 (hash-iterate-first orig-h_0))))))
+        (let ((can-eval-compiled?_0
+               (eq? target-machine_0 (system-type 'target-machine))))
+          (let ((eval-metadata-linklet_0
+                 (|#%name|
+                  eval-metadata-linklet
+                  (lambda (key_0)
+                    (if can-eval-compiled?_0
+                      (eval-linklet (hash-ref h_0 key_0))
+                      (eval-correlated-linklet (hash-ref orig-h_0 key_0)))))))
+            (let ((data-instance_0
+                   (let ((app_0 (eval-metadata-linklet_0 'data)))
+                     (instantiate-linklet app_0 (list deserialize-instance)))))
+              (let ((declaration-instance_0
+                     (let ((app_0 (eval-metadata-linklet_0 'decl)))
                        (instantiate-linklet
                         app_0
-                        (list deserialize-instance)))))
-                (let ((declaration-instance_0
-                       (let ((app_0 (eval-metadata-linklet_0 'decl)))
-                         (instantiate-linklet
-                          app_0
-                          (list deserialize-instance data-instance_0)))))
-                  (let ((decl_0
-                         (|#%name|
-                          decl
-                          (lambda (key_0)
-                            (instance-variable-value
-                             declaration-instance_0
-                             key_0)))))
-                    (let ((mpis_0 (make-module-path-index-table.1 #f)))
-                      (begin
-                        (let ((vec_0
-                               (instance-variable-value
-                                data-instance_0
-                                mpi-vector-id)))
-                          (let ((vec_1 vec_0)
-                                (len_0 (unsafe-vector-length vec_0)))
-                            (let ((start_0 0))
-                              (let ((vec_2 vec_1) (len_1 len_0))
-                                (letrec*
-                                 ((for-loop_0
-                                   (|#%name|
-                                    for-loop
-                                    (lambda (pos_0 pos_1)
-                                      (if (if (unsafe-fx< pos_0 len_1) #t #f)
-                                        (let ((mpi_0
-                                               (unsafe-vector-ref
-                                                vec_2
-                                                pos_0)))
-                                          (begin
-                                            (if (eqv?
-                                                 (add-module-path-index!/pos
-                                                  mpis_0
-                                                  mpi_0)
-                                                 pos_1)
-                                              (void)
-                                              (raise-arguments-error
-                                               'compiled-expression-recompile
-                                               "invalid or duplicate entry in MPI vector"
-                                               "entry"
-                                               mpi_0))
-                                            (for-loop_0
-                                             (unsafe-fx+ 1 pos_0)
-                                             (+ pos_1 1))))
-                                        (values))))))
-                                 (for-loop_0 0 start_0))))))
-                        (let ((self_0
+                        (list deserialize-instance data-instance_0)))))
+                (let ((decl_0
+                       (|#%name|
+                        decl
+                        (lambda (key_0)
+                          (instance-variable-value
+                           declaration-instance_0
+                           key_0)))))
+                  (let ((mpis_0 (make-module-path-index-table.1 #f)))
+                    (begin
+                      (let ((vec_0
+                             (instance-variable-value
+                              data-instance_0
+                              mpi-vector-id)))
+                        (let ((vec_1 vec_0)
+                              (len_0 (unsafe-vector-length vec_0)))
+                          (let ((start_0 0))
+                            (let ((vec_2 vec_1) (len_1 len_0))
+                              (letrec*
+                               ((for-loop_0
+                                 (|#%name|
+                                  for-loop
+                                  (lambda (pos_0 pos_1)
+                                    (if (if (unsafe-fx< pos_0 len_1) #t #f)
+                                      (let ((mpi_0
+                                             (unsafe-vector-ref vec_2 pos_0)))
+                                        (begin
+                                          (if (eqv?
+                                               (add-module-path-index!/pos
+                                                mpis_0
+                                                mpi_0)
+                                               pos_1)
+                                            (void)
+                                            (raise-arguments-error
+                                             'compiled-expression-recompile
+                                             "invalid or duplicate entry in MPI vector"
+                                             "entry"
+                                             mpi_0))
+                                          (for-loop_0
+                                           (unsafe-fx+ 1 pos_0)
+                                           (+ pos_1 1))))
+                                      (values))))))
+                               (for-loop_0 0 start_0))))))
+                      (let ((self_0
+                             (instance-variable-value
+                              declaration-instance_0
+                              'self-mpi)))
+                        (let ((phase-to-link-modules_0
                                (instance-variable-value
                                 declaration-instance_0
-                                'self-mpi)))
-                          (let ((phase-to-link-modules_0
+                                'phase-to-link-modules)))
+                          (let ((portal-stxes_0
                                  (instance-variable-value
                                   declaration-instance_0
-                                  'phase-to-link-modules)))
-                            (let ((portal-stxes_0
-                                   (instance-variable-value
-                                    declaration-instance_0
-                                    'portal-stxes)))
-                              (let ((unsafe?_0
-                                     (hash-ref orig-h_0 'unsafe? #f)))
-                                (let ((module-prompt?_0
-                                       (hash-ref orig-h_0 'module-prompt? #t)))
-                                  (let ((unlimited-compile?_0
-                                         (hash-ref
-                                          orig-h_0
-                                          'unlimited-compile?
-                                          #f)))
-                                    (let ((realm_0
-                                           (hash-ref orig-h_0 'realm 'racket)))
-                                      (let ((find-submodule_0
-                                             (|#%name|
-                                              find-submodule
-                                              (lambda (mod-name_0 phase_0)
-                                                (let ((find-l_0
+                                  'portal-stxes)))
+                            (let ((unsafe?_0 (hash-ref orig-h_0 'unsafe? #f)))
+                              (let ((module-prompt?_0
+                                     (hash-ref orig-h_0 'module-prompt? #t)))
+                                (let ((unlimited-compile?_0
+                                       (hash-ref
+                                        orig-h_0
+                                        'unlimited-compile?
+                                        #f)))
+                                  (let ((realm_0
+                                         (hash-ref orig-h_0 'realm 'racket)))
+                                    (let ((find-submodule_0
+                                           (|#%name|
+                                            find-submodule
+                                            (lambda (mod-name_0 phase_0)
+                                              (let ((find-l_0
+                                                     (1/resolved-module-path-name
+                                                      mod-name_0)))
+                                                (let ((self-l_0
                                                        (1/resolved-module-path-name
-                                                        mod-name_0)))
-                                                  (let ((self-l_0
-                                                         (1/resolved-module-path-name
-                                                          (1/module-path-index-resolve
-                                                           self_0))))
-                                                    (let ((root-of_0
-                                                           (|#%name|
-                                                            root-of
-                                                            (lambda (l_0)
-                                                              (if (pair? l_0)
-                                                                (car l_0)
-                                                                l_0)))))
-                                                      (if (let ((app_0
-                                                                 (root-of_0
-                                                                  find-l_0)))
-                                                            (equal?
-                                                             app_0
-                                                             (root-of_0
-                                                              self-l_0)))
-                                                        (let ((submod_0
-                                                               (if (pair?
-                                                                    find-l_0)
-                                                                 (cdr find-l_0)
-                                                                 '())))
-                                                          (let ((r_0
-                                                                 (|#%app|
-                                                                  get-submodule-recompiled_0
-                                                                  submod_0)))
-                                                            (begin
-                                                              (if (eq?
-                                                                   r_0
-                                                                   'in-process)
-                                                                (raise-arguments-error
-                                                                 'compiled-expression-recompile
-                                                                 "cycle in linklet imports")
-                                                                (void))
-                                                              (let ((b_1
-                                                                     (recompiled-bundle
-                                                                      r_0)))
-                                                                (let ((linklet_0
-                                                                       (let ((or-part_0
-                                                                              (hash-ref
-                                                                               (linklet-bundle->hash$1
-                                                                                b_1)
-                                                                               phase_0
-                                                                               #f)))
-                                                                         (if or-part_0
-                                                                           or-part_0
-                                                                           (raise-arguments-error
-                                                                            'compiled-expression-recompile
-                                                                            "cannot find (sub)module at phase"
-                                                                            "module"
-                                                                            (unquoted-printing-string
-                                                                             (format
-                                                                              "~a"
-                                                                              mod-name_0))
-                                                                            "phase"
-                                                                            phase_0)))))
-                                                                  (let ((app_0
-                                                                         (hash-ref
-                                                                          (recompiled-phase-to-link-module-uses
-                                                                           r_0)
-                                                                          phase_0
-                                                                          #f)))
-                                                                    (let ((app_1
-                                                                           (recompiled-self
-                                                                            r_0)))
-                                                                      (module-linklet-info2.1
-                                                                       linklet_0
-                                                                       app_0
-                                                                       app_1
-                                                                       #f
-                                                                       (current-code-inspector)
-                                                                       #f))))))))
-                                                        #f))))))))
-                                        (let ((table_1 hash2725))
-                                          (let ((body-linklets+module-use*s_0
-                                                 (let ((table_2 table_1))
-                                                   (letrec*
-                                                    ((for-loop_0
-                                                      (|#%name|
-                                                       for-loop
-                                                       (lambda (table_3 i_0)
-                                                         (if i_0
-                                                           (call-with-values
-                                                            (lambda ()
-                                                              (hash-iterate-key+value
-                                                               h_0
-                                                               i_0))
-                                                            (lambda (phase_0
-                                                                     body-linklet_0)
-                                                              (let ((table_4
-                                                                     (if (exact-integer?
-                                                                          phase_0)
-                                                                       (let ((table_4
-                                                                              (let ((module-use*s_0
-                                                                                     (module-uses-add-extra-inspectorsss
-                                                                                      (hash-ref
-                                                                                       phase-to-link-modules_0
-                                                                                       phase_0)
-                                                                                      #f)))
-                                                                                (let ((temp3_0
-                                                                                       (if (correlated-linklet?
-                                                                                            body-linklet_0)
-                                                                                         (correlated-linklet-expr
-                                                                                          body-linklet_0)
-                                                                                         body-linklet_0)))
-                                                                                  (let ((temp4_0
-                                                                                         (if (correlated-linklet?
-                                                                                              body-linklet_0)
-                                                                                           compile-linklet
-                                                                                           recompile-linklet)))
-                                                                                    (let ((temp5_0
-                                                                                           (hasheq
-                                                                                            'phase
-                                                                                            phase_0)))
-                                                                                      (let ((temp6_0
-                                                                                             (list
-                                                                                              (list
-                                                                                               get-syntax-literal!-id)
-                                                                                              (list
-                                                                                               set-transformer!-id))))
-                                                                                        (let ((temp7_0
-                                                                                               (list
-                                                                                                empty-syntax-literals-instance
-                                                                                                empty-module-body-instance)))
-                                                                                          (call-with-values
-                                                                                           (lambda ()
-                                                                                             (call-with-values
-                                                                                              (lambda ()
-                                                                                                (compile-module-linklet.1
-                                                                                                 temp7_0
-                                                                                                 temp6_0
-                                                                                                 temp5_0
-                                                                                                 temp4_0
-                                                                                                 find-submodule_0
-                                                                                                 #t
-                                                                                                 module-prompt?_0
-                                                                                                 module-use*s_0
-                                                                                                 ns_0
-                                                                                                 #t
-                                                                                                 realm_0
-                                                                                                 #t
-                                                                                                 unlimited-compile?_0
-                                                                                                 unsafe?_0
-                                                                                                 temp3_0))
-                                                                                              (lambda (linklet_0
-                                                                                                       new-module-use*s_0)
-                                                                                                (values
-                                                                                                 phase_0
-                                                                                                 (cons
-                                                                                                  linklet_0
-                                                                                                  new-module-use*s_0)))))
-                                                                                           (lambda (key_0
-                                                                                                    val_0)
-                                                                                             (hash-set
-                                                                                              table_3
-                                                                                              key_0
-                                                                                              val_0)))))))))))
-                                                                         (values
-                                                                          table_4))
-                                                                       table_3)))
-                                                                (for-loop_0
-                                                                 table_4
-                                                                 (hash-iterate-next
-                                                                  h_0
-                                                                  i_0)))))
-                                                           table_3)))))
-                                                    (for-loop_0
-                                                     table_2
-                                                     (hash-iterate-first
-                                                      h_0))))))
-                                            (let ((h/new-body-linklets_0
-                                                   (letrec*
-                                                    ((for-loop_0
-                                                      (|#%name|
-                                                       for-loop
-                                                       (lambda (h_1 i_0)
-                                                         (if i_0
-                                                           (call-with-values
-                                                            (lambda ()
-                                                              (hash-iterate-key+value
-                                                               body-linklets+module-use*s_0
-                                                               i_0))
-                                                            (lambda (phase_0
-                                                                     l+mu*s_0)
-                                                              (let ((h_2
-                                                                     (let ((h_2
-                                                                            (hash-set
-                                                                             h_1
+                                                        (1/module-path-index-resolve
+                                                         self_0))))
+                                                  (let ((root-of_0
+                                                         (|#%name|
+                                                          root-of
+                                                          (lambda (l_0)
+                                                            (if (pair? l_0)
+                                                              (car l_0)
+                                                              l_0)))))
+                                                    (if (let ((app_0
+                                                               (root-of_0
+                                                                find-l_0)))
+                                                          (equal?
+                                                           app_0
+                                                           (root-of_0
+                                                            self-l_0)))
+                                                      (let ((submod_0
+                                                             (if (pair?
+                                                                  find-l_0)
+                                                               (cdr find-l_0)
+                                                               '())))
+                                                        (let ((r_0
+                                                               (|#%app|
+                                                                get-submodule-recompiled_0
+                                                                submod_0)))
+                                                          (begin
+                                                            (if (eq?
+                                                                 r_0
+                                                                 'in-process)
+                                                              (raise-arguments-error
+                                                               'compiled-expression-recompile
+                                                               "cycle in linklet imports")
+                                                              (void))
+                                                            (let ((b_0
+                                                                   (recompiled-bundle
+                                                                    r_0)))
+                                                              (let ((linklet_0
+                                                                     (let ((or-part_0
+                                                                            (hash-ref
+                                                                             (linklet-bundle->hash$1
+                                                                              b_0)
                                                                              phase_0
-                                                                             (car
-                                                                              l+mu*s_0))))
-                                                                       (values
-                                                                        h_2))))
-                                                                (for-loop_0
-                                                                 h_2
-                                                                 (hash-iterate-next
-                                                                  body-linklets+module-use*s_0
-                                                                  i_0)))))
-                                                           h_1)))))
-                                                    (for-loop_0
-                                                     h_0
-                                                     (hash-iterate-first
-                                                      body-linklets+module-use*s_0)))))
-                                              (let ((table_2 hash2610))
-                                                (let ((phase-to-link-module-uses_0
-                                                       (let ((table_3 table_2))
-                                                         (letrec*
-                                                          ((for-loop_0
-                                                            (|#%name|
-                                                             for-loop
-                                                             (lambda (table_4
-                                                                      i_0)
-                                                               (if i_0
-                                                                 (call-with-values
-                                                                  (lambda ()
-                                                                    (hash-iterate-key+value
-                                                                     body-linklets+module-use*s_0
-                                                                     i_0))
-                                                                  (lambda (phase_0
-                                                                           l+mu*s_0)
-                                                                    (let ((table_5
-                                                                           (let ((table_5
-                                                                                  (let ((val_0
-                                                                                         (module-uses-strip-extra-inspectorsss
-                                                                                          (cdr
-                                                                                           l+mu*s_0))))
-                                                                                    (hash-set
-                                                                                     table_4
-                                                                                     phase_0
-                                                                                     val_0))))
-                                                                             (values
-                                                                              table_5))))
-                                                                      (for-loop_0
-                                                                       table_5
-                                                                       (hash-iterate-next
-                                                                        body-linklets+module-use*s_0
-                                                                        i_0)))))
-                                                                 table_4)))))
-                                                          (for-loop_0
-                                                           table_3
-                                                           (hash-iterate-first
-                                                            body-linklets+module-use*s_0))))))
-                                                  (let ((phase-to-link-module-uses-expr_0
-                                                         (serialize-phase-to-link-module-uses
-                                                          phase-to-link-module-uses_0
-                                                          mpis_0)))
-                                                    (let ((data-linklet_0
-                                                           (compile-linklet
-                                                            (generate-module-data-linklet
-                                                             mpis_0)
-                                                            'data)))
-                                                      (let ((declaration-linklet_0
-                                                             (compile-linklet
-                                                              (let ((app_0
-                                                                     (instance-variable-value
-                                                                      declaration-instance_0
-                                                                      'requires)))
-                                                                (let ((app_1
-                                                                       (instance-variable-value
-                                                                        declaration-instance_0
-                                                                        'recur-requires)))
-                                                                  (let ((app_2
-                                                                         (instance-variable-value
-                                                                          declaration-instance_0
-                                                                          'flattened-requires)))
-                                                                    (generate-module-declaration-linklet
-                                                                     mpis_0
-                                                                     self_0
+                                                                             #f)))
+                                                                       (if or-part_0
+                                                                         or-part_0
+                                                                         (raise-arguments-error
+                                                                          'compiled-expression-recompile
+                                                                          "cannot find (sub)module at phase"
+                                                                          "module"
+                                                                          (unquoted-printing-string
+                                                                           (format
+                                                                            "~a"
+                                                                            mod-name_0))
+                                                                          "phase"
+                                                                          phase_0)))))
+                                                                (let ((app_0
+                                                                       (hash-ref
+                                                                        (recompiled-phase-to-link-module-uses
+                                                                         r_0)
+                                                                        phase_0
+                                                                        #f)))
+                                                                  (let ((app_1
+                                                                         (recompiled-self
+                                                                          r_0)))
+                                                                    (module-linklet-info2.1
+                                                                     linklet_0
                                                                      app_0
                                                                      app_1
-                                                                     app_2
+                                                                     #f
+                                                                     (current-code-inspector)
+                                                                     #f))))))))
+                                                      #f))))))))
+                                      (let ((table_1 hash2725))
+                                        (let ((body-linklets+module-use*s_0
+                                               (let ((table_2 table_1))
+                                                 (letrec*
+                                                  ((for-loop_0
+                                                    (|#%name|
+                                                     for-loop
+                                                     (lambda (table_3 i_0)
+                                                       (if i_0
+                                                         (call-with-values
+                                                          (lambda ()
+                                                            (hash-iterate-key+value
+                                                             h_0
+                                                             i_0))
+                                                          (lambda (phase_0
+                                                                   body-linklet_0)
+                                                            (let ((table_4
+                                                                   (if (exact-integer?
+                                                                        phase_0)
+                                                                     (let ((table_4
+                                                                            (let ((module-use*s_0
+                                                                                   (module-uses-add-extra-inspectorsss
+                                                                                    (hash-ref
+                                                                                     phase-to-link-modules_0
+                                                                                     phase_0)
+                                                                                    #f)))
+                                                                              (let ((temp3_0
+                                                                                     (if (correlated-linklet?
+                                                                                          body-linklet_0)
+                                                                                       (correlated-linklet-expr
+                                                                                        body-linklet_0)
+                                                                                       body-linklet_0)))
+                                                                                (let ((temp4_0
+                                                                                       (if (correlated-linklet?
+                                                                                            body-linklet_0)
+                                                                                         compile-linklet
+                                                                                         recompile-linklet)))
+                                                                                  (let ((temp5_0
+                                                                                         (hasheq
+                                                                                          'phase
+                                                                                          phase_0)))
+                                                                                    (let ((temp6_0
+                                                                                           (list
+                                                                                            (list
+                                                                                             get-syntax-literal!-id)
+                                                                                            (list
+                                                                                             set-transformer!-id))))
+                                                                                      (let ((temp7_0
+                                                                                             (list
+                                                                                              empty-syntax-literals-instance
+                                                                                              empty-module-body-instance)))
+                                                                                        (call-with-values
+                                                                                         (lambda ()
+                                                                                           (call-with-values
+                                                                                            (lambda ()
+                                                                                              (compile-module-linklet.1
+                                                                                               temp7_0
+                                                                                               temp6_0
+                                                                                               temp5_0
+                                                                                               temp4_0
+                                                                                               find-submodule_0
+                                                                                               #t
+                                                                                               module-prompt?_0
+                                                                                               module-use*s_0
+                                                                                               ns_0
+                                                                                               #t
+                                                                                               realm_0
+                                                                                               #t
+                                                                                               unlimited-compile?_0
+                                                                                               unsafe?_0
+                                                                                               temp3_0))
+                                                                                            (lambda (linklet_0
+                                                                                                     new-module-use*s_0)
+                                                                                              (values
+                                                                                               phase_0
+                                                                                               (cons
+                                                                                                linklet_0
+                                                                                                new-module-use*s_0)))))
+                                                                                         (lambda (key_0
+                                                                                                  val_0)
+                                                                                           (hash-set
+                                                                                            table_3
+                                                                                            key_0
+                                                                                            val_0)))))))))))
+                                                                       (values
+                                                                        table_4))
+                                                                     table_3)))
+                                                              (for-loop_0
+                                                               table_4
+                                                               (hash-iterate-next
+                                                                h_0
+                                                                i_0)))))
+                                                         table_3)))))
+                                                  (for-loop_0
+                                                   table_2
+                                                   (hash-iterate-first
+                                                    h_0))))))
+                                          (let ((h/new-body-linklets_0
+                                                 (letrec*
+                                                  ((for-loop_0
+                                                    (|#%name|
+                                                     for-loop
+                                                     (lambda (h_1 i_0)
+                                                       (if i_0
+                                                         (call-with-values
+                                                          (lambda ()
+                                                            (hash-iterate-key+value
+                                                             body-linklets+module-use*s_0
+                                                             i_0))
+                                                          (lambda (phase_0
+                                                                   l+mu*s_0)
+                                                            (let ((h_2
+                                                                   (let ((h_2
+                                                                          (hash-set
+                                                                           h_1
+                                                                           phase_0
+                                                                           (car
+                                                                            l+mu*s_0))))
+                                                                     (values
+                                                                      h_2))))
+                                                              (for-loop_0
+                                                               h_2
+                                                               (hash-iterate-next
+                                                                body-linklets+module-use*s_0
+                                                                i_0)))))
+                                                         h_1)))))
+                                                  (for-loop_0
+                                                   h_0
+                                                   (hash-iterate-first
+                                                    body-linklets+module-use*s_0)))))
+                                            (let ((table_2 hash2610))
+                                              (let ((phase-to-link-module-uses_0
+                                                     (let ((table_3 table_2))
+                                                       (letrec*
+                                                        ((for-loop_0
+                                                          (|#%name|
+                                                           for-loop
+                                                           (lambda (table_4
+                                                                    i_0)
+                                                             (if i_0
+                                                               (call-with-values
+                                                                (lambda ()
+                                                                  (hash-iterate-key+value
+                                                                   body-linklets+module-use*s_0
+                                                                   i_0))
+                                                                (lambda (phase_0
+                                                                         l+mu*s_0)
+                                                                  (let ((table_5
+                                                                         (let ((table_5
+                                                                                (let ((val_0
+                                                                                       (module-uses-strip-extra-inspectorsss
+                                                                                        (cdr
+                                                                                         l+mu*s_0))))
+                                                                                  (hash-set
+                                                                                   table_4
+                                                                                   phase_0
+                                                                                   val_0))))
+                                                                           (values
+                                                                            table_5))))
+                                                                    (for-loop_0
+                                                                     table_5
+                                                                     (hash-iterate-next
+                                                                      body-linklets+module-use*s_0
+                                                                      i_0)))))
+                                                               table_4)))))
+                                                        (for-loop_0
+                                                         table_3
+                                                         (hash-iterate-first
+                                                          body-linklets+module-use*s_0))))))
+                                                (let ((phase-to-link-module-uses-expr_0
+                                                       (serialize-phase-to-link-module-uses
+                                                        phase-to-link-module-uses_0
+                                                        mpis_0)))
+                                                  (let ((data-linklet_0
+                                                         (compile-linklet
+                                                          (generate-module-data-linklet
+                                                           mpis_0)
+                                                          'data)))
+                                                    (let ((declaration-linklet_0
+                                                           (compile-linklet
+                                                            (let ((app_0
+                                                                   (instance-variable-value
+                                                                    declaration-instance_0
+                                                                    'requires)))
+                                                              (let ((app_1
                                                                      (instance-variable-value
                                                                       declaration-instance_0
-                                                                      'provides)
-                                                                     phase-to-link-module-uses-expr_0
-                                                                     portal-stxes_0))))
-                                                              'decl)))
-                                                        (let ((new-bundle_0
-                                                               (1/hash->linklet-bundle
-                                                                (let ((h_1
+                                                                      'recur-requires)))
+                                                                (let ((app_2
+                                                                       (instance-variable-value
+                                                                        declaration-instance_0
+                                                                        'flattened-requires)))
+                                                                  (generate-module-declaration-linklet
+                                                                   mpis_0
+                                                                   self_0
+                                                                   app_0
+                                                                   app_1
+                                                                   app_2
+                                                                   (instance-variable-value
+                                                                    declaration-instance_0
+                                                                    'provides)
+                                                                   phase-to-link-module-uses-expr_0
+                                                                   portal-stxes_0))))
+                                                            'decl)))
+                                                      (let ((new-bundle_0
+                                                             (1/hash->linklet-bundle
+                                                              (let ((h_1
+                                                                     (hash-set
+                                                                      h/new-body-linklets_0
+                                                                      'data
+                                                                      data-linklet_0)))
+                                                                (let ((h_2
                                                                        (hash-set
-                                                                        h/new-body-linklets_0
-                                                                        'data
-                                                                        data-linklet_0)))
-                                                                  (let ((h_2
-                                                                         (hash-set
-                                                                          h_1
-                                                                          'decl
-                                                                          declaration-linklet_0)))
-                                                                    h_2)))))
-                                                          (recompiled1.1
-                                                           new-bundle_0
-                                                           phase-to-link-module-uses_0
-                                                           self_0))))))))))))))))))))))))))))))
+                                                                        h_1
+                                                                        'decl
+                                                                        declaration-linklet_0)))
+                                                                  h_2)))))
+                                                        (recompiled1.1
+                                                         new-bundle_0
+                                                         phase-to-link-module-uses_0
+                                                         self_0)))))))))))))))))))))))))))))
 (define 1/compiled-expression-add-target-machine
   (|#%name|
    compiled-expression-add-target-machine
@@ -53171,7 +53231,7 @@
             (error 'call-expand-observe "wrong arity for ~s: ~e" key_0 args_0))
           (error 'call-expand-observe "bad key: ~s" key_0)))
       (|#%app| obs_0 key_0 (if (null? args_0) #f (apply list* args_0))))))
-(define key->arity hash2757)
+(define key->arity hash2758)
 (define rebuild.1
   (|#%name|
    rebuild

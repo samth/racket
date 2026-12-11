@@ -3641,6 +3641,32 @@ case of module-leve bindings; it doesn't cover local bindings.
     (write (compile '(begin (display "hi") (newline))) tl-o))
   (check-vm (get-output-bytes tl-o) 'linklet))
 
+;; Recompiling top-level forms and modules compiled for immediate evaluation
+(let ()
+  (define (recompile-and-eval e #:machine-independent? [mi? #f])
+    (parameterize ([current-namespace (make-base-namespace)])
+      (define c (compiled-expression-recompile
+                 (parameterize ([current-compile-target-machine
+                                 (if mi? #f (current-compile-target-machine))])
+                   (compile e))))
+      (define o (open-output-bytes))
+      (write c o)
+      (eval (parameterize ([read-accept-compiled #t])
+              (read (open-input-bytes (get-output-bytes o)))))))
+  (test 3 recompile-and-eval '(+ 1 2))
+  (test 3 recompile-and-eval '(begin (define x 1) (+ x 2)))
+  (test 3 recompile-and-eval '(+ 1 2) #:machine-independent? #t)
+  (test 3 recompile-and-eval '(begin (define x 1) (+ x 2)) #:machine-independent? #t)
+  (parameterize ([current-namespace (make-base-namespace)])
+    (define c ((current-compile)
+               (namespace-syntax-introduce
+                (datum->syntax #f '(module compiled-for-immediate-eval racket/base
+                                     (provide x)
+                                     (define x 5))))
+               #t))
+    (eval (compiled-expression-recompile c))
+    (test 5 dynamic-require ''compiled-for-immediate-eval 'x)))
+
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Make sure `(define-values (id ...) (values rhs ...))` is not
 ;; split if one of the `id`s is referenced early

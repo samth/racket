@@ -304,6 +304,7 @@ typedef struct Thread_Local_Variables {
   int *dgc_count_;
   int dgc_size_;
   void (*save_oom_)(void);
+  void *oom_original_gc_;
   int current_lifetime_;
   int scheme_main_was_once_suspended_;
   int buffer_init_size_;
@@ -695,6 +696,7 @@ XFORM_GC_VARIABLE_STACK_THROUGH_THREAD_LOCAL;
 #define dgc_count XOA (scheme_get_thread_local_variables()->dgc_count_)
 #define dgc_size XOA (scheme_get_thread_local_variables()->dgc_size_)
 #define save_oom XOA (scheme_get_thread_local_variables()->save_oom_)
+#define oom_original_gc XOA (scheme_get_thread_local_variables()->oom_original_gc_)
 #define current_lifetime XOA (scheme_get_thread_local_variables()->current_lifetime_)
 #define scheme_main_was_once_suspended XOA (scheme_get_thread_local_variables()->scheme_main_was_once_suspended_)
 #define buffer_init_size XOA (scheme_get_thread_local_variables()->buffer_init_size_)

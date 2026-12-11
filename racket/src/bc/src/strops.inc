@@ -74,6 +74,10 @@ X(scheme_alloc, _string)(intptr_t size, Xchar fill)
                           -1, 0, &str);
   }
 
+  /* watch for overflow in the allocation size: */
+  if (((uintptr_t)size + 1) * sizeof(Xchar) / sizeof(Xchar) != (uintptr_t)size + 1)
+    scheme_raise_out_of_memory(NULL, NULL);
+
   str = scheme_alloc_object();
   str->type = scheme_x_string_type;
   if (size < 100)
@@ -107,8 +111,13 @@ X(scheme_alloc_shared, _string)(intptr_t size, Xchar fill)
                           -1, 0, &str);
   }
 
+  /* watch for overflow in the allocation size: */
+  if (((uintptr_t)size + 1) * sizeof(Xchar) / sizeof(Xchar) != (uintptr_t)size + 1)
+    scheme_raise_out_of_memory(NULL, NULL);
+
 #if defined(MZ_USE_PLACES) && defined(MZ_PRECISE_GC)
   original_gc = GC_switch_to_master_gc();
+  scheme_set_master_gc_oom_return(original_gc);
 #endif
   str = scheme_alloc_object();
   str->type = scheme_x_string_type;
@@ -119,6 +128,7 @@ X(scheme_alloc_shared, _string)(intptr_t size, Xchar fill)
   else
     s = (Xchar *)scheme_malloc_fail_ok(scheme_malloc_atomic, sizeof(Xchar)*(size + 1));
 #if defined(MZ_USE_PLACES) && defined(MZ_PRECISE_GC)
+  scheme_set_master_gc_oom_return(NULL);
   GC_switch_back_from_master(original_gc);
 #endif
 

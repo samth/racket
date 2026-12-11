@@ -928,6 +928,14 @@
                                  "inconsistent authenticity with supermetatype"
                                  "metatype name" name
                                  "supermetatype" parent-rtd)))
+      (let ([total-count (+ (- (#%$record-type-field-count parent-rtd*)
+                               NUMBER-OF-RACKET-BASE-RTD-FIELDS)
+                            rtd-field-count)])
+        (unless (<= total-count max-struct-field-count)
+          (raise-arguments-error who
+                                 "too many fields for structure type"
+                                 "total field count" total-count
+                                 "maximum total field count" max-struct-field-count)))
       (let* ([rtd (#%$make-record-type-descriptor
                    |#%racket-type-base-rtd|
                    name

@@ -733,6 +733,14 @@ void scheme_free_immobile_box(void **b)
 }
 
 THREAD_LOCAL_DECL(static void (*save_oom)(void));
+#if defined(MZ_USE_PLACES) && defined(MZ_PRECISE_GC)
+THREAD_LOCAL_DECL(static void *oom_original_gc);
+
+void scheme_set_master_gc_oom_return(void *original_gc)
+{
+  oom_original_gc = original_gc;
+}
+#endif
 
 static void raise_out_of_memory(void)
 {
@@ -740,6 +748,14 @@ static void raise_out_of_memory(void)
   GC_set_out_of_memory(save_oom);
 #else
   GC_out_of_memory = save_oom;
+#endif
+#if defined(MZ_USE_PLACES) && defined(MZ_PRECISE_GC)
+  /* leave the master GC before escaping from a shared allocation: */
+  if (oom_original_gc) {
+    void *original_gc = oom_original_gc;
+    oom_original_gc = NULL;
+    GC_switch_back_from_master(original_gc);
+  }
 #endif
   scheme_raise_out_of_memory(NULL, NULL);
 }

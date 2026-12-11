@@ -1322,6 +1322,17 @@
   (err/rt-test (make-bytes 500000000000000 45) exn:fail:out-of-memory?)) ;; bignum on 32-bit machines
 (err/rt-test (make-bytes 50000000000000000000 45) exn:fail:out-of-memory?)  ;; bignum on 64-bit machines
 (err/rt-test (make-shared-bytes 50000000000000000000 45) exn:fail:out-of-memory?)
+(when (custodian-memory-accounting-available?)
+  ;; without a memory limit, CS aborts instead of raising
+  (define c (make-custodian))
+  (custodian-limit-memory c (* 64 1024 1024) c)
+  (define r #f)
+  (thread-wait (parameterize ([current-custodian c])
+                 (thread (lambda ()
+                           (set! r (with-handlers ([exn:fail:out-of-memory? (lambda (e) 'out-of-memory)])
+                                     (make-shared-bytes (expt 2 40) 45)))))))
+  (custodian-shutdown-all c)
+  (test 'out-of-memory values r))
 
 
 (define f (make-bytes 3 (char->integer #\*)))

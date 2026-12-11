@@ -1088,8 +1088,7 @@ static Scheme_Object *resolve_references(Scheme_Object *obj,
   } else if (SAME_TYPE(SCHEME_TYPE(obj), scheme_table_placeholder_type)
              || SCHEME_HASHTRP(obj)
              || (clone && SCHEME_NP_CHAPERONEP(obj) 
-                 && (SCHEME_HASHTP(SCHEME_CHAPERONE_VAL(obj))
-                     || SCHEME_HASHTRP(SCHEME_CHAPERONE_VAL(obj))))) {
+                 && SCHEME_HASHTRP(SCHEME_CHAPERONE_VAL(obj)))) {
     Scheme_Hash_Tree *t, *base;
     Scheme_Object *a, *key, *val, *lst;
     int kind;
@@ -1141,10 +1140,16 @@ static Scheme_Object *resolve_references(Scheme_Object *obj,
 
     if (base->count)
       scheme_hash_tree_tie_placeholder(t, base);
-  } else if (SCHEME_HASHTP(obj)) {
+  } else if (SCHEME_HASHTP(obj)
+             || (clone && SCHEME_NP_CHAPERONEP(obj)
+                 && SCHEME_HASHTP(SCHEME_CHAPERONE_VAL(obj)))) {
     int i;
     Scheme_Object *key, *val, *l = scheme_null, *orig_l;
-    Scheme_Hash_Table *t = (Scheme_Hash_Table *)obj, *t2;
+    Scheme_Hash_Table *t, *t2;
+
+    if (SCHEME_NP_CHAPERONEP(obj))
+      obj = scheme_chaperone_hash_table_copy(obj);
+    t = (Scheme_Hash_Table *)obj;
 
     t2 = scheme_clone_hash_table(t);
     scheme_reset_hash_table(t2, NULL);

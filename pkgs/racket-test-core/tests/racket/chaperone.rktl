@@ -241,6 +241,12 @@
 (err/rt-test (impersonate-vector (vector-immutable 1 2 3) (lambda (b i v) v) (lambda (b i v) v)))
 
 (test #(1 2 3) make-reader-graph (chaperone-vector (vector 1 2 3) (lambda (b i v) v) (lambda (b i v) v)))
+(test 1 hash-ref (make-reader-graph (chaperone-hash (make-hash '((a . 1)))
+                                                   (lambda (h k) (values k (lambda (h k v) v)))
+                                                   (lambda (h k v) (values k v))
+                                                   (lambda (h k) k)
+                                                   (lambda (h k) k)))
+      'a)
 
 (let ()
   (define v (vector 1 2 3))

@@ -52,11 +52,22 @@
      (for ([k (in-hash-keys bundles)])
        (force-recompile-bundle k))
      (replace-linklet-bundles c '() recompileds)]
+    [(not-serializable? (compiled-in-memory-linklet-directory c))
+     ;; Compiled for immediate evaluation, so there's no data to
+     ;; recompile from, and the result couldn't be serialized anyway
+     c]
     [else
      ;; For now, we just give up on compiled-in-memory information,
      ;; because the intended use cases are with serialization --- but
      ;; beware that we may lose detailed inspector-based access:
      (compiled-expression-recompile (compiled-in-memory-linklet-directory c))]))
+
+(define (not-serializable? ld)
+  (for/or ([b (in-hash-values (extract-linklet-bundles ld '() #hash()))])
+    (define h (linklet-bundle->hash b))
+    (or (eq? 'in-memory (hash-ref h 'decl #f))
+        (and (hash-ref h 'original-phase #f)
+             (not (hash-ref h 'link #f))))))
 
 ;; ----------------------------------------
 
@@ -106,7 +117,19 @@
   ;; regenerate the data linklets because optimization can add new
   ;; linklet imports.
   (define orig-h (linklet-bundle->hash b))
+  (if (hash-ref orig-h 'decl #f)
+      (recompile-module-bundle orig-h get-submodule-recompiled ns target-machine)
+      ;; A top-level form or shared data: no cross-module optimization,
+      ;; so just make sure that each linklet is compiled
+      (recompiled (hash->linklet-bundle
+                   (for/hasheq ([(k v) (in-hash orig-h)])
+                     (values k (if (correlated-linklet? v)
+                                   (force-compile-linklet v)
+                                   v))))
+                  #f
+                  #f)))
 
+(define (recompile-module-bundle orig-h get-submodule-recompiled ns target-machine)
   ;; Force compilation of linklets that are not the module body:
   (define h (for/hasheq ([(k v) (in-hash orig-h)])
               (cond

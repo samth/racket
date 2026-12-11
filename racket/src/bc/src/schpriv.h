@@ -4011,6 +4011,9 @@ void scheme_unused_object(Scheme_Object*);
 void scheme_unused_intptr(intptr_t);
 
 intptr_t scheme_check_overflow(intptr_t n, intptr_t m, intptr_t a);
+#if defined(MZ_USE_PLACES) && defined(MZ_PRECISE_GC)
+void scheme_set_master_gc_oom_return(void *original_gc);
+#endif
 
 Scheme_Object *scheme_make_environment_variables(Scheme_Hash_Tree *ht);
 void *scheme_environment_variables_to_block(Scheme_Object *env, int *_need_free);

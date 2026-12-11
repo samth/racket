@@ -1322,6 +1322,8 @@
   (err/rt-test (make-bytes 500000000000000 45) exn:fail:out-of-memory?)) ;; bignum on 32-bit machines
 (err/rt-test (make-bytes 50000000000000000000 45) exn:fail:out-of-memory?)  ;; bignum on 64-bit machines
 (err/rt-test (make-shared-bytes 50000000000000000000 45) exn:fail:out-of-memory?)
+(when (eq? 'racket (system-type 'vm)) ; CS aborts without a memory limit
+  (err/rt-test (make-shared-bytes (expt 2 40) 45) exn:fail:out-of-memory?))
 
 
 (define f (make-bytes 3 (char->integer #\*)))

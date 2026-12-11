@@ -4892,10 +4892,12 @@ static Scheme_Double_Vector *alloc_shared_flvector(intptr_t size)
   void *original_gc;
 
   original_gc = GC_switch_to_master_gc();
+  scheme_set_master_gc_oom_return(original_gc);
 #endif
   vec = scheme_alloc_flvector(size);
   SHARED_ALLOCATED_SET(vec); 
 #if defined(MZ_USE_PLACES) && defined(MZ_PRECISE_GC)
+  scheme_set_master_gc_oom_return(NULL);
   GC_switch_back_from_master(original_gc);
 #endif
 
@@ -5095,10 +5097,12 @@ static Scheme_Long_Double_Vector *alloc_shared_extflvector(intptr_t size)
   void *original_gc;
   
   original_gc = GC_switch_to_master_gc();
+  scheme_set_master_gc_oom_return(original_gc);
 # endif
   vec = scheme_alloc_extflvector(size);
   SHARED_ALLOCATED_SET(vec); 
 # if defined(MZ_USE_PLACES) && defined(MZ_PRECISE_GC)
+  scheme_set_master_gc_oom_return(NULL);
   GC_switch_back_from_master(original_gc);
 # endif
   
@@ -5342,10 +5346,12 @@ static Scheme_Vector *alloc_shared_fxvector(intptr_t size)
   void *original_gc;
 
   original_gc = GC_switch_to_master_gc();
+  scheme_set_master_gc_oom_return(original_gc);
 #endif
   vec = scheme_alloc_fxvector(size);
   SHARED_ALLOCATED_SET(vec); 
 #if defined(MZ_USE_PLACES) && defined(MZ_PRECISE_GC)
+  scheme_set_master_gc_oom_return(NULL);
   GC_switch_back_from_master(original_gc);
 #endif
 

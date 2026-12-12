@@ -974,10 +974,16 @@ static Scheme_Object *resolve_references(Scheme_Object *obj,
   SCHEME_USE_FUEL(1);
 
   if (SAME_TYPE(SCHEME_TYPE(obj), scheme_placeholder_type)) {
-    Scheme_Object *start = obj;
+    /* `obj` moves twice as fast as `slow`, so they meet if the
+       chain of placeholders is a cycle */
+    Scheme_Object *slow = obj;
+    int odd = 0;
     while (SAME_TYPE(SCHEME_TYPE(obj), scheme_placeholder_type)) {
       obj = (Scheme_Object *)SCHEME_PTR_VAL(obj);
-      if (SAME_OBJ(start, obj)) {
+      if (odd)
+        slow = (Scheme_Object *)SCHEME_PTR_VAL(slow);
+      odd = !odd;
+      if (SAME_OBJ(slow, obj)) {
         scheme_contract_error("make-reader-graph",
                               "illegal placeholder cycle in value",
                               "value", 1, top,
@@ -1029,38 +1035,48 @@ static Scheme_Object *resolve_references(Scheme_Object *obj,
       result = obj;
       scheme_hash_set(dht, obj, result);
     }
-  } else if (SCHEME_BOXP(obj)) {
-    Scheme_Object *rr;
+  } else if (SCHEME_BOXP(obj)
+             || (clone && SCHEME_CHAPERONE_BOXP(obj))) {
+    Scheme_Object *rr, *v;
+
+    /* get content through a chaperone, but keep `obj` for `dht` */
+    if (SCHEME_NP_CHAPERONEP(obj))
+      v = scheme_unbox(obj);
+    else
+      v = SCHEME_BOX_VAL(obj);
 
     if (clone) {
       result = scheme_box(scheme_false);
-      if (SCHEME_IMMUTABLEP(obj))
+      if (SCHEME_IMMUTABLEP(SCHEME_NP_CHAPERONEP(obj) ? SCHEME_CHAPERONE_VAL(obj) : obj))
         SCHEME_SET_IMMUTABLE(result);
     }
     scheme_hash_set(dht, obj, result);
 
-    rr = resolve_references(SCHEME_BOX_VAL(obj), top, dht, tht, self_contained_ht,
+    rr = resolve_references(v, top, dht, tht, self_contained_ht,
                             clone, tail_depth + 1);
     SCHEME_BOX_VAL(result) = rr;
 
     if (clone
-        && SAME_OBJ(SCHEME_PTR_VAL(obj), SCHEME_PTR_VAL(result))) {
+        && SAME_OBJ(v, SCHEME_PTR_VAL(result))) {
       result = obj;
       scheme_hash_set(dht, obj, result);
     }
   } else if (SCHEME_VECTORP(obj)
              || (clone && SCHEME_CHAPERONE_VECTORP(obj))) {
     int i, len, diff = 0;
-    Scheme_Object *prev_rr, *prev_v;
+    Scheme_Object *prev_rr, *prev_v, *vec;
 
+    /* get content through a chaperone, but keep `obj` for `dht` */
     if (SCHEME_NP_CHAPERONEP(obj))
-      obj = scheme_chaperone_vector_copy(obj);
+      vec = scheme_chaperone_vector_copy(obj);
+    else
+      vec = obj;
 
-    len = SCHEME_VEC_SIZE(obj);
+    len = SCHEME_VEC_SIZE(vec);
 
     if (clone) {
       result = scheme_make_vector(len, scheme_false);
-      if (SCHEME_IMMUTABLEP(obj))
+      if (SCHEME_IMMUTABLEP(SCHEME_NP_CHAPERONEP(obj) ? SCHEME_CHAPERONE_VAL(obj) : obj))
         SCHEME_SET_IMMUTABLE(result);
     }
     scheme_hash_set(dht, obj, result);
@@ -1068,10 +1084,10 @@ static Scheme_Object *resolve_references(Scheme_Object *obj,
     prev_v = prev_rr = NULL;
     for (i = 0; i < len; i++) {
       Scheme_Object *rr;
-      if (SCHEME_VEC_ELS(obj)[i] == prev_v) {
+      if (SCHEME_VEC_ELS(vec)[i] == prev_v) {
 	rr = prev_rr;
       } else {
-	prev_v = SCHEME_VEC_ELS(obj)[i];
+	prev_v = SCHEME_VEC_ELS(vec)[i];
 	rr = resolve_references(prev_v, top, dht, tht, self_contained_ht,
                                 clone, tail_depth + 1);
         if (!SAME_OBJ(prev_v, rr))
@@ -1088,26 +1104,28 @@ static Scheme_Object *resolve_references(Scheme_Object *obj,
   } else if (SAME_TYPE(SCHEME_TYPE(obj), scheme_table_placeholder_type)
              || SCHEME_HASHTRP(obj)
              || (clone && SCHEME_NP_CHAPERONEP(obj) 
-                 && (SCHEME_HASHTP(SCHEME_CHAPERONE_VAL(obj))
-                     || SCHEME_HASHTRP(SCHEME_CHAPERONE_VAL(obj))))) {
+                 && SCHEME_HASHTRP(SCHEME_CHAPERONE_VAL(obj)))) {
     Scheme_Hash_Tree *t, *base;
-    Scheme_Object *a, *key, *val, *lst;
+    Scheme_Object *a, *key, *val, *lst, *orig_lst, *tr;
     int kind;
 
+    /* get content through a chaperone, but keep `obj` for `dht` */
     if (SCHEME_NP_CHAPERONEP(obj))
-      obj = scheme_chaperone_hash_table_copy(obj);
+      tr = scheme_chaperone_hash_table_copy(obj);
+    else
+      tr = obj;
 
-    if (SCHEME_HASHTRP(obj)) {
+    if (SCHEME_HASHTRP(tr)) {
       mzlonglong i;
-      if (scheme_is_hash_tree_equal(obj))
+      if (scheme_is_hash_tree_equal(tr))
         kind = 1;
-      else if (scheme_is_hash_tree_equal_always(obj))
+      else if (scheme_is_hash_tree_equal_always(tr))
         kind = 3;
-      else if (scheme_is_hash_tree_eqv(obj))
+      else if (scheme_is_hash_tree_eqv(tr))
         kind = 2;
       else
         kind = 0;
-      t = (Scheme_Hash_Tree *)obj;
+      t = (Scheme_Hash_Tree *)tr;
       lst = scheme_null;
       for (i = scheme_hash_tree_next(t, -1); i != -1; i = scheme_hash_tree_next(t, i)) {
         scheme_hash_tree_index(t, i, &key, &val);
@@ -1128,23 +1146,38 @@ static Scheme_Object *resolve_references(Scheme_Object *obj,
     result = (Scheme_Object *)t;
     scheme_hash_set(dht, obj, result);
 
+    orig_lst = lst;
     lst = resolve_references(lst, top, dht, tht, self_contained_ht,
                              clone, tail_depth + 1);
 
-    for (; SCHEME_PAIRP(lst); lst = SCHEME_CDR(lst)) {
-      a = SCHEME_CAR(lst);
-      key = SCHEME_CAR(a);
-      val = SCHEME_CDR(a);
-     
-      base = scheme_hash_tree_set(base, key, val);
-    }
+    if (clone && SCHEME_HASHTRP(tr) && SAME_OBJ(lst, orig_lst)) {
+      /* No changes, so `t' is unused, and we don't have to clone. */
+      result = obj;
+      scheme_hash_set(dht, obj, result);
+    } else {
+      for (; SCHEME_PAIRP(lst); lst = SCHEME_CDR(lst)) {
+        a = SCHEME_CAR(lst);
+        key = SCHEME_CAR(a);
+        val = SCHEME_CDR(a);
 
-    if (base->count)
-      scheme_hash_tree_tie_placeholder(t, base);
-  } else if (SCHEME_HASHTP(obj)) {
+        base = scheme_hash_tree_set(base, key, val);
+      }
+
+      if (base->count)
+        scheme_hash_tree_tie_placeholder(t, base);
+    }
+  } else if (SCHEME_HASHTP(obj)
+             || (clone && SCHEME_NP_CHAPERONEP(obj)
+                 && SCHEME_HASHTP(SCHEME_CHAPERONE_VAL(obj)))) {
     int i;
     Scheme_Object *key, *val, *l = scheme_null, *orig_l;
-    Scheme_Hash_Table *t = (Scheme_Hash_Table *)obj, *t2;
+    Scheme_Hash_Table *t, *t2;
+
+    /* get content through a chaperone, but keep `obj` for `dht` */
+    if (SCHEME_NP_CHAPERONEP(obj))
+      t = (Scheme_Hash_Table *)scheme_chaperone_hash_table_copy(obj);
+    else
+      t = (Scheme_Hash_Table *)obj;
 
     t2 = scheme_clone_hash_table(t);
     scheme_reset_hash_table(t2, NULL);
@@ -1174,6 +1207,55 @@ static Scheme_Object *resolve_references(Scheme_Object *obj,
         val = SCHEME_CDR(val);
         
         scheme_hash_set(t2, key, val);
+      }
+    }
+  } else if (SCHEME_BUCKTP(obj)
+             || (clone && SCHEME_NP_CHAPERONEP(obj)
+                 && SCHEME_BUCKTP(SCHEME_CHAPERONE_VAL(obj)))) {
+    /* weak or ephemeron table */
+    Scheme_Object *key, *val, *l = scheme_null, *orig_l, *idx, *a[3];
+    Scheme_Bucket_Table *t, *t2;
+
+    /* get content through a chaperone, but keep `obj` for `dht` */
+    if (SCHEME_NP_CHAPERONEP(obj))
+      t = (Scheme_Bucket_Table *)scheme_chaperone_hash_table_copy(obj);
+    else
+      t = (Scheme_Bucket_Table *)obj;
+
+    t2 = scheme_clone_bucket_table(t);
+    scheme_clear_bucket_table(t2);
+    result = (Scheme_Object *)t2;
+
+    scheme_hash_set(dht, obj, (Scheme_Object *)t2);
+
+    /* `dht` is a "no element" result, since it can't be in `t` */
+    a[0] = (Scheme_Object *)t;
+    idx = scheme_hash_table_iterate_start(1, a);
+    while (SCHEME_TRUEP(idx)) {
+      a[0] = (Scheme_Object *)t;
+      a[1] = idx;
+      a[2] = (Scheme_Object *)dht;
+      key = scheme_hash_table_iterate_key(3, a);
+      val = scheme_hash_table_iterate_value(3, a);
+      if (!SAME_OBJ(key, (Scheme_Object *)dht) && !SAME_OBJ(val, (Scheme_Object *)dht))
+        l = scheme_make_pair(scheme_make_pair(key, val), l);
+      idx = scheme_hash_table_iterate_next(2, a);
+    }
+
+    orig_l = l;
+    l = resolve_references(l, top, dht, tht, self_contained_ht,
+                           clone, tail_depth + 1);
+
+    if (SAME_OBJ(l, orig_l)) {
+      result = obj;
+      scheme_hash_set(dht, obj, result);
+    } else {
+      for (; SCHEME_PAIRP(l); l = SCHEME_CDR(l)) {
+        val = SCHEME_CAR(l);
+        key = SCHEME_CAR(val);
+        val = SCHEME_CDR(val);
+
+        scheme_add_to_table(t2, (char *)key, (void *)val, 0);
       }
     }
   } else if (SCHEME_STRUCTP(obj)

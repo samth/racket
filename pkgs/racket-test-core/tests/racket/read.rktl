@@ -1382,6 +1382,45 @@
                              p)))
   (test s format "~s" (read (open-input-string s))))
 
+;; weak and ephemeron tables are traversed and copied with the same kind
+(for ([make (list make-weak-hash make-weak-hasheq make-weak-hasheqv make-weak-hashalw
+                  make-ephemeron-hash make-ephemeron-hasheq make-ephemeron-hasheqv make-ephemeron-hashalw)])
+  (define p (make-placeholder #f))
+  (define h (make (list (cons 'a p))))
+  (placeholder-set! p (list 1 h))
+  (define g (make-reader-graph h))
+  (test 1 car (hash-ref g 'a))
+  (test #t eq? g (cadr (hash-ref g 'a)))
+  (test (list #f (hash-weak? h) (hash-ephemeron? h)
+              (hash-eq? h) (hash-eqv? h) (hash-equal? h) (hash-equal-always? h))
+        list (immutable? g) (hash-weak? g) (hash-ephemeron? g)
+        (hash-eq? g) (hash-eqv? g) (hash-equal? g) (hash-equal-always? g)))
+
+;; a placeholder cycle is an error, even when it doesn't include the start
+(let ([a (make-placeholder #f)]
+      [b (make-placeholder #f)]
+      [c (make-placeholder #f)])
+  (placeholder-set! a b)
+  (placeholder-set! b c)
+  (placeholder-set! c b)
+  (err/rt-test (make-reader-graph a) exn:fail:contract? #rx"illegal placeholder cycle")
+  (err/rt-test (make-reader-graph b) exn:fail:contract? #rx"illegal placeholder cycle")
+  (err/rt-test (make-reader-graph (list 1 a)) exn:fail:contract? #rx"illegal placeholder cycle"))
+
+;; an immutable box is copied as immutable
+(let* ([p (make-placeholder #f)]
+       [b (box-immutable p)])
+  (placeholder-set! p (list b))
+  (define g (make-reader-graph b))
+  (test #t immutable? g)
+  (test #t eq? g (car (unbox g))))
+
+;; an unchanged immutable table is not copied
+(let ([h (hash 'a (list 1))])
+  (test #t eq? h (make-reader-graph h))
+  (define v (vector-immutable h))
+  (test #t eq? v (make-reader-graph v)))
+
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Prefab
 

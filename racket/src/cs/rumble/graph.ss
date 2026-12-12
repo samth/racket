@@ -59,12 +59,20 @@
        [(hashtable-ref ht v #f)
         => (lambda (p) p)]
        [(placeholder? v)
-        (let ([next (placeholder-val v)])
-          (when (eq? v next)
+        ;; follow the chain of placeholders, where `fast` moves twice
+        ;; as fast as `slow`, so they meet if the chain is a cycle
+        (let ploop ([slow v] [fast (placeholder-val v)])
+          (cond
+           [(not (placeholder? fast)) (loop fast)]
+           [(eq? slow fast)
             (raise-arguments-error who
                                    "illegal placeholder cycle in value"
-                                   "value" orig-v))
-          (loop next))]
+                                   "value" orig-v)]
+           [else
+            (let ([fast (placeholder-val fast)])
+              (if (placeholder? fast)
+                  (ploop (placeholder-val slow) (placeholder-val fast))
+                  (loop fast)))]))]
        [(pair? v)
         (let ([p (cons #f #f)])
           (hashtable-set! ht v p)
@@ -98,32 +106,39 @@
               (vector-set! p i (loop (vector-ref v i)))
               (vloop (fx1+ i) (or diff? (not (eq? (vector-ref v i) (vector-ref p i)))))])))]
        [(box? v)
-        (let ([p (box #f)])
+        (let ([p (if (immutable-box? v) (box-immutable #f) (box #f))]
+              [old (unbox v)])
           (hashtable-set! ht v p)
-          (set-box! p (loop (unbox v)))
-          (cond
-           [(eq? (unbox p) (unbox v))
-            (hashtable-set! ht v v)
-            v]
-           [(mutable-box? v)
-            p]
-           [else
-            ;; FIXME: need a way to change a box to immutable
-            p]))]
+          (let ([new (loop old)])
+            ;; unsafe `set-box!` also works on the new immutable box
+            (#3%set-box! p new)
+            (cond
+             [(eq? new old)
+              (hashtable-set! ht v v)
+              v]
+             [else p])))]
        [(hash? v)
-        (let* ([mutable? (mutable-hash? v)]
+        (let* ([mutable? (not (immutable-hash? v))]
                [orig-p (if mutable?
-                           (if (hash-weak? v)
-                               (cond
-                                [(hash-eq? v) (make-weak-hasheq)]
-                                [(hash-eqv? v) (make-weak-hasheqv)]
-                                [(hash-equal-always? v) (make-weak-hashalw)]
-                                [else (make-weak-hash)])
-                               (cond
-                                [(hash-eq? v) (make-hasheq)]
-                                [(hash-eqv? v) (make-hasheqv)]
-                                [(hash-equal-always? v) (make-hashalw)]
-                                [else (make-hash)]))
+                           (cond
+                            [(hash-weak? v)
+                             (cond
+                              [(hash-eq? v) (make-weak-hasheq)]
+                              [(hash-eqv? v) (make-weak-hasheqv)]
+                              [(hash-equal-always? v) (make-weak-hashalw)]
+                              [else (make-weak-hash)])]
+                            [(hash-ephemeron? v)
+                             (cond
+                              [(hash-eq? v) (make-ephemeron-hasheq)]
+                              [(hash-eqv? v) (make-ephemeron-hasheqv)]
+                              [(hash-equal-always? v) (make-ephemeron-hashalw)]
+                              [else (make-ephemeron-hash)])]
+                            [else
+                             (cond
+                              [(hash-eq? v) (make-hasheq)]
+                              [(hash-eqv? v) (make-hasheqv)]
+                              [(hash-equal-always? v) (make-hashalw)]
+                              [else (make-hash)])])
                            (cond
                             [(zero? (hash-count v)) v]
                             [else

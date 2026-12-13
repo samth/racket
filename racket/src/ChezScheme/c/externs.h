@@ -400,6 +400,7 @@ extern ptr S_save_last_error(void);
 extern void S_segment_init(void);
 extern void *S_getmem(iptr bytes, IBOOL zerofill, IBOOL for_code);
 extern void S_freemem(void *addr, iptr bytes, IBOOL for_code);
+extern IBOOL S_probe_memory(uptr bytes);
 extern iptr S_find_segments(thread_gc *creator, ISPC s, IGEN g, iptr n);
 extern void S_free_chunk(chunkinfo *chunk, IBOOL for_code);
 extern void S_free_chunks(void);

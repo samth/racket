@@ -112,6 +112,12 @@ void S_freemem(void *addr, iptr bytes, UNUSED IBOOL for_code) {
   free(addr);
   membytes -= bytes;
 }
+
+IBOOL S_probe_memory(uptr bytes) {
+  void *addr = malloc(bytes);
+  free(addr);
+  return addr != (void *)0;
+}
 #endif
 
 #if defined(USE_VIRTUAL_ALLOC)
@@ -146,6 +152,13 @@ void S_freemem(void *addr, iptr bytes, UNUSED IBOOL for_code) {
     membytes -= p_bytes;
     VirtualFree(addr, 0, MEM_RELEASE);
   }
+}
+
+IBOOL S_probe_memory(uptr bytes) {
+  void *addr = VirtualAlloc((void *)0, (SIZE_T)bytes, MEM_COMMIT, PAGE_READWRITE);
+  if (addr == (void *)0) return 0;
+  VirtualFree(addr, 0, MEM_RELEASE);
+  return 1;
 }
 #endif
 
@@ -203,6 +216,13 @@ void S_freemem(void *addr, iptr bytes, UNUSED IBOOL for_code) {
     munmap(addr, p_bytes);
     membytes -= p_bytes;
   }
+}
+
+IBOOL S_probe_memory(uptr bytes) {
+  void *addr = mmap(NULL, bytes, PROT_WRITE | PROT_READ, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+  if (addr == (void *)-1) return 0;
+  munmap(addr, bytes);
+  return 1;
 }
 #endif
 

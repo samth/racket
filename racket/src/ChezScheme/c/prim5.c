@@ -1944,6 +1944,7 @@ void S_prim5_init(void) {
     Sforeign_symbol("(cs)getenv", (void *)s_getenv);
     Sforeign_symbol("(cs)putenv", (void *)s_putenv);
     Sforeign_symbol("(cs)byte-copy", (void *)s_byte_copy);
+    Sforeign_symbol("(cs)probe_memory", (void *)S_probe_memory);
     Sforeign_symbol("(cs)ptr-copy", (void *)s_ptr_copy);
     Sforeign_symbol("(cs)boot-error", (void *)S_boot_error);
     Sforeign_symbol("(cs)s_tlv", (void *)s_tlv);

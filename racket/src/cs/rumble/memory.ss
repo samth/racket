@@ -220,10 +220,12 @@
 (define immediate-allocation-check (lambda (n) (void)))
 (define (set-immediate-allocation-check-proc! proc) (set! immediate-allocation-check proc))
 
+(define probe-memory (foreign-procedure "(cs)probe_memory" (uptr) boolean))
+
 (define (guard-large-allocation who what len size)
   (when (exact-nonnegative-integer? len)
     (let ([n (* len size)])
-      (unless (fixnum? n)
+      (define (out-of-memory)
         (raise (|#%app|
                 exn:fail:out-of-memory
                 (error-message->adjusted-string
@@ -232,7 +234,13 @@
                            what len)
                  primitive-realm)
                 (current-continuation-marks))))
+      (unless (fixnum? n) (out-of-memory))
       (immediate-allocation-check n)
+      ;; Chez Scheme aborts when the OS refuses memory, so check first
+      ;; whether the OS can supply a large allocation
+      (when (and (>= n (* 64 1024 1024))
+                 (not (probe-memory n)))
+        (out-of-memory))
       ;; Watch out for radiply growing memory use that isn't captured
       ;; fast enough by regularly scheduled event checking because it's
       ;; allocated in large chunks

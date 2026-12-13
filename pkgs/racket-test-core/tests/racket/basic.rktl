@@ -940,8 +940,7 @@
 (err/rt-test (make-string 5.0 #\b) exn:fail:contract? "exact-nonnegative-integer[?]")
 (err/rt-test (make-string 5.2 #\a) exn:fail:contract? "exact-nonnegative-integer[?]")
 (err/rt-test (make-string -5 #\f) exn:fail:contract? "exact-nonnegative-integer[?]")
-(unless 64-bit-machine?
-  (err/rt-test (make-string 500000000000000 #\f) exn:fail:out-of-memory?)) ;; bignum on 32-bit machines
+(err/rt-test (make-string 500000000000000 #\f) exn:fail:out-of-memory?) ;; bignum on 32-bit machines
 (err/rt-test (make-string 50000000000000000000 #\f) exn:fail:out-of-memory?)  ;; bignum on 64-bit machines
 
 (test #t vector? (make-vector 0))
@@ -952,8 +951,8 @@
 (err/rt-test (make-vector 5.2 0) exn:fail:contract? "exact-nonnegative-integer[?]")
 (err/rt-test (make-vector -5 0) exn:fail:contract? "exact-nonnegative-integer[?]")
 (unless 64-bit-machine?
-  (err/rt-test (make-vector 1234567890 #\f) exn:fail:out-of-memory?)
-  (err/rt-test (make-vector 500000000000000 0) exn:fail:out-of-memory?))
+  (err/rt-test (make-vector 1234567890 #\f) exn:fail:out-of-memory?))
+(err/rt-test (make-vector 500000000000000 0) exn:fail:out-of-memory?)
 (err/rt-test (make-vector 50000000000000000000 0) exn:fail:out-of-memory?)
 
 (unless 64-bit-machine?
@@ -1318,8 +1317,7 @@
 (err/rt-test (make-bytes 5.2 97) exn:fail:contract? "exact-nonnegative-integer[?]")
 (err/rt-test (make-bytes -5 98) exn:fail:contract? "exact-nonnegative-integer[?]")
 (err/rt-test (make-bytes 50000000000000000000 #\f) exn:fail:contract? "byte?")
-(unless 64-bit-machine?
-  (err/rt-test (make-bytes 500000000000000 45) exn:fail:out-of-memory?)) ;; bignum on 32-bit machines
+(err/rt-test (make-bytes 500000000000000 45) exn:fail:out-of-memory?) ;; bignum on 32-bit machines
 (err/rt-test (make-bytes 50000000000000000000 45) exn:fail:out-of-memory?)  ;; bignum on 64-bit machines
 (err/rt-test (make-shared-bytes 50000000000000000000 45) exn:fail:out-of-memory?)
 

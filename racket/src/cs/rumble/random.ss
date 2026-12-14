@@ -318,10 +318,11 @@
         [(#%$record-cas! rgn 1 #f #t)
          (memory-order-acquire)
          (let ([v e])
+           ;; Only the holder writes the lock while it's held, so a
+           ;; plain store after a release fence unlocks; that saves
+           ;; a second atomic operation per call
            (memory-order-release)
-           (let loop ()
-             (unless (#%$record-cas! rgn 1 #t #f)
-               (loop)))
+           (#%$record-set! rgn 1 #f)
            (end-engine-uninterrupted 'lock-release)
            v)]
         [else

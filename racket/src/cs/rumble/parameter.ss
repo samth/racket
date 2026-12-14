@@ -49,15 +49,22 @@
    empty-parameterization))
 
 (define (parameter-cell key)
-  (intmap-ref (parameterization-ht
-               (current-parameterization))
-              key
-              #f))
+  (let ([ht (parameterization-ht (current-parameterization))])
+    (if (intmap-empty? ht)
+        #f
+        ;; Use the hash code cached in `key` instead of `eq-hash-code`,
+        ;; which would need a lookup in a weak table
+        (eq:bnode-ref ht key (parameter-data-hash key) 0 #f))))
 
 (define-record-type parameter-data
   (fields guard
           (mutable name) ; not actually mutable, but ensures fresh allocations
-          realm))
+          realm
+          (mutable hash))) ; `eq-hash-code` of the record, set by `init-parameter-data-hash!`
+
+(define (init-parameter-data-hash! d)
+  (parameter-data-hash-set! d (eq-hash-code d))
+  d)
 
 (define-record-type derived-parameter-data
   (parent parameter-data)
@@ -93,7 +100,7 @@
      (check who symbol? name)
      (check who symbol? realm)
      (let ([default-c (make-thread-cell v #t)]
-           [data (make-parameter-data guard name realm)])
+           [data (init-parameter-data-hash! (make-parameter-data guard name realm 0))])
        (make-arity-wrapper-procedure
         (case-lambda
          [()
@@ -126,11 +133,13 @@
           [(v) (p (|#%app| guard v))]
           [() (|#%app| wrap (p))]))
      3
-     (make-derived-parameter-data
-      guard
-      name
-      realm
-      p))]
+     (init-parameter-data-hash!
+      (make-derived-parameter-data
+       guard
+       name
+       realm
+       0
+       p)))]
    [(p guard wrap name)
     (define d (and (authentic-parameter? p)
                    (wrapper-procedure-data p)))

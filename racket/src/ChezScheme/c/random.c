@@ -52,6 +52,62 @@
 
 /* the actual generator */
 
+#if (ptr_bits > 32)
+
+/* With 64-bit integers, each step is exact integer arithmetic, and the
+   remainders by the constant moduli compile to multiplications instead
+   of the divisions that the `double` version needs. The state stays in
+   `double` fields, and the results are the same as the `double` version
+   below: both compute the exact remainder, and floor division by `q`
+   (with `q`, `x` < 2^32) is exact in `double`, too. */
+
+static U32 mrg32k3a_int(ptr s) { /* in {0..m1-1} */
+  I64 p1, p2, y;
+
+  /* component 1 */
+  p1 = ((I64)1403580 * (I64)RANDSTATEX11(s)) - ((I64)810728 * (I64)RANDSTATEX12(s));
+  p1 %= (I64)Im1;
+  if (p1 < 0) p1 += (I64)Im1;
+  RANDSTATEX12(s) = RANDSTATEX11(s);
+  RANDSTATEX11(s) = RANDSTATEX10(s);
+  RANDSTATEX10(s) = (double)p1;
+
+  /* component 2 */
+  p2 = ((I64)527612 * (I64)RANDSTATEX20(s)) - ((I64)1370589 * (I64)RANDSTATEX22(s));
+  p2 %= (I64)Im2;
+  if (p2 < 0) p2 += (I64)Im2;
+  RANDSTATEX22(s) = RANDSTATEX21(s);
+  RANDSTATEX21(s) = RANDSTATEX20(s);
+  RANDSTATEX20(s) = (double)p2;
+
+  /* combination of component */
+  y = p1 - p2;
+  if (y < 0)
+    y += (I64)Im1;
+  return (U32)y;
+}
+
+static double mrg32k3a(ptr s) { /* (double), in {0..m1-1} */
+  return (double)mrg32k3a_int(s);
+}
+
+/* The number `n` must be no more than 4294967087 */
+uptr S_random_state_next_integer(ptr s, uptr n)
+{
+  U32 x, q, qn;
+
+  /* generate result in {0..n-1} using the rejection method */
+  q = (U32)(Im1 / n);
+  qn = q * (U32)n;
+  do {
+    x = mrg32k3a_int(s);
+  } while (x >= qn);
+
+  return x / q;
+}
+
+#else
+
 static double mrg32k3a(ptr s) { /* (double), in {0..m1-1} */
   double x10, x20, y;
   iptr   k10, k20;
@@ -101,6 +157,8 @@ uptr S_random_state_next_integer(ptr s, uptr n)
   /* return result */
   return (uptr)xq;
 }
+
+#endif
 
 double S_random_state_next_double(ptr s)
 {

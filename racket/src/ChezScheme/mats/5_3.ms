@@ -2992,6 +2992,17 @@
     (= 0.970453319804345 (pseudo-random-generator-next! prgen))
     (= 0.41754101818626094 (pseudo-random-generator-next! prgen))
     (= 0.13061439482676662 (pseudo-random-generator-next! prgen))
+    ;; integer results and state must not depend on how the generator is computed:
+    (equal? (void) (pseudo-random-generator-seed! prgen 45))
+    (equal? '(26 11 3 253 1321989513 3660305125 0 1 1)
+            (let loop ([ns '(27 27 27 1000 4294967087 4294967087 1 2 3)])
+              (if (null? ns)
+                  '()
+                  (let ([n (pseudo-random-generator-next! prgen (car ns))])
+                    (cons n (loop (cdr ns)))))))
+    (= 0.3413844376355324 (pseudo-random-generator-next! prgen))
+    (equal? '#(3575945976 241517622 1141998563 2109711053 2896611937 2356484976)
+            (pseudo-random-generator->vector prgen))
     ;; same result on 32-bit and 64-bit platforms, even though 4294967087
     ;; is a bignum on a 32-bit platform
     (= 1110944503

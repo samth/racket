@@ -109,7 +109,8 @@
                                        mark-chain    ; #f or a cached list of mark-chain-frame or elem+cache
                                        traces        ; #f or a cached list of traces
                                        cc-guard      ; for impersonated tag, initially #f
-                                       avail-cache)) ; cache for `continuation-prompt-available?`
+                                       avail-cache   ; cache for `continuation-prompt-available?`
+                                       root-cache))  ; #f or cache for `root-key-search`
 
 (define-racket-record-type continuation-prompt-tag
   [fields (mutable name)] ; mutable => constructor generates fresh instances
@@ -298,6 +299,7 @@
                                                                   #f
                                                                   #f
                                                                   #f
+                                                                  #f
                                                                   #f)])
                              (current-winders '())
                              (current-mark-splice new-splice)
@@ -347,6 +349,7 @@
                                                  #f
                                                  #f
                                                  #f
+                                                 #f
                                                  #f)])
             (current-winders '())
             (current-mark-splice empty-mark-frame)
@@ -390,6 +393,7 @@
                                #f
                                #f
                                (metacontinuation-frame-cc-guard current-mf)
+                               #f
                                #f))
 
 (define (metacontinuation-frame-update-cc-guard current-mf cc-guard)
@@ -403,7 +407,8 @@
                                (metacontinuation-frame-mark-chain current-mf)
                                (metacontinuation-frame-traces current-mf)
                                cc-guard
-                               (metacontinuation-frame-avail-cache current-mf)))
+                               (metacontinuation-frame-avail-cache current-mf)
+                               (metacontinuation-frame-root-cache current-mf)))
  
 ;; ----------------------------------------
 
@@ -1258,11 +1263,13 @@
                                  prompt-tag
                                  #f)])
             (if (eq? v none)
-                (let ([v (marks-search (get-rest-mark-chain (current-mark-splice) (current-metacontinuation))
-                                       key
-                                       #t ; at-outer?
-                                       prompt-tag
-                                       #f)])
+                (let ([v (if (eq? prompt-tag the-root-continuation-prompt-tag)
+                             (root-key-search key)
+                             (marks-search (get-rest-mark-chain (current-mark-splice) (current-metacontinuation))
+                                           key
+                                           #t ; at-outer?
+                                           prompt-tag
+                                           #f))])
                   (if (eq? v none)
                       (cond
                         [(eq? key parameterization-key)
@@ -1317,6 +1324,45 @@
              (raise-no-prompt-tag who orig-prompt-tag)]
             [wrapper (wrapper v)]
             [else v]))))]))
+
+;; Search the mark splice and metacontinuation for `parameterization-key`
+;; or `break-enabled-key`, which are found relative to the root prompt
+;; tag. A metacontinuation's marks never change, so the result for the
+;; metacontinuation is cached in its first frame. That makes a parameter
+;; lookup cheap even when no `parameterize` is in the current
+;; metacontinuation frame, such as in a module body or a thread.
+(define (root-key-search key)
+  (let ([splice (current-mark-splice)])
+    (let ([v (if (empty-mark-frame? splice)
+                 none
+                 (extract-mark-from-frame* splice key none #f))])
+      (if (eq? v none)
+          (let ([mc (current-metacontinuation)])
+            (if (null? mc)
+                none
+                (let* ([mf (car mc)]
+                       [cache (metacontinuation-frame-root-cache mf)]
+                       [paramz? (eq? key parameterization-key)]
+                       [cached (cond
+                                 [(not cache) none2]
+                                 [paramz? (car cache)]
+                                 [else (cdr cache)])])
+                  (if (eq? cached none2)
+                      (let ([v (marks-search (metacontinuation-marks mc)
+                                             key
+                                             #t ; at-outer?
+                                             the-root-continuation-prompt-tag
+                                             #f)])
+                        ;; Racing writers store the same answer, so a plain update is fine
+                        (set-metacontinuation-frame-root-cache!
+                         mf
+                         (let ([cache (or cache (cons none2 none2))])
+                           (if paramz?
+                               (cons v (cdr cache))
+                               (cons (car cache) v))))
+                        v)
+                      cached))))
+          v))))
 
 ;; To make `continuation-mark-set-first` constant-time, if we traverse
 ;; N elements to get an answer, then cache the answer at N/2 elements.

@@ -539,11 +539,9 @@
                                              (compiler e)))))]
                                      [host?
                                       (lambda (e)
-                                        ;; point at host compiled code for dependencies
                                         (cache-compiled-module
                                          (lambda ()
-                                           (parameterize ([current-compiled-file-roots (list (car (current-compiled-file-roots)))])
-                                             (compiler e)))))]
+                                           (compiler e))))]
                                      [(cross-compiling?)
                                       ;; compile to machine-independent first, then recompile; this
                                       ;; two-step process is needed to compile submodules that may

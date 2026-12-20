@@ -1,6 +1,7 @@
 #lang racket/base
 
 (require compiler/embed
+         compiler/cm
          racket/file
 	 racket/format
 	 racket/system
@@ -755,6 +756,72 @@
   (try-one "embed-me26.rkt" '(main) '(submod '|#%mzc:embed-me26| main) "'y\n10\n12\n"))
 
 ;; ----------------------------------------
+;; When a module to embed has no compiled form, compiling it must still
+;; find its dependencies' compiled code in every compiled-file root. A
+;; Debian-style installation keeps all of its ".zo" files in a root
+;; other than `same`.
+
+(define (try-compiled-roots)
+  (printf/flush "Trying a dependency compiled only in a later root\n")
+  (define dir (make-temporary-file "embed-roots~a" 'directory))
+  (define src-dir (build-path dir "src"))
+  (define root (build-path dir "root"))
+  (make-directory* src-dir)
+  (define lib (build-path src-dir "lib.rkt"))
+  (define main (build-path src-dir "main.rkt"))
+  (define (write-module path mod)
+    (call-with-output-file path #:exists 'truncate
+      (lambda (o) (write mod o))))
+  (write-module lib '(module lib racket/base
+                       (provide v)
+                       (define v 42)))
+  (write-module main '(module main racket/base
+                        (require "lib.rkt")
+                        (printf "This is ~a.\n" v)))
+  ;; The compilation manager writes to the first root, so this puts
+  ;; compiled "lib.rkt" in `root` and nowhere else
+  (parameterize ([current-compiled-file-roots (cons root (current-compiled-file-roots))]
+                 [current-namespace (make-base-namespace)])
+    (managed-compile-zo lib))
+  ;; Embed "main.rkt", which has no compiled form, with `root` last and
+  ;; the compilation manager loading dependencies; collect its traces
+  (define traces '())
+  (define dest (mk-dest #f))
+  (prepare dest main)
+  (parameterize ([current-compiled-file-roots
+                  (append (current-compiled-file-roots) (list root))])
+    (parameterize ([current-load/use-compiled
+                    (make-compilation-manager-load/use-compiled-handler)]
+                   [manager-trace-handler
+                    (lambda (s) (set! traces (cons s traces)))])
+      (create-embedding-executable
+       dest
+       #:modules `((#%mzc: ,main))
+       #:configure-via-first-module? #t
+       #:literal-expression
+       (parameterize ([current-namespace (make-base-namespace)])
+         (compile `(namespace-require ''|#%mzc:main|))))))
+  ;; If the roots stay intact, the compilation manager checks "lib.rkt"
+  ;; and finds it up to date; if they are narrowed, it skips "lib.rkt",
+  ;; which is then compiled from source
+  (define (traced? action)
+    (for/or ([s (in-list traces)])
+      (regexp-match? (pregexp (string-append "^\\s*" action ":\\s+"
+                                             (regexp-quote (path->string lib))))
+                     s)))
+  (unless (and (traced? "checking")
+               (not (traced? "skipping"))
+               (not (traced? "compiling")))
+    (error 'try-compiled-roots
+           "compilation manager did not find compiled \"lib.rkt\" in a later root\n  traces:~a"
+           (apply string-append
+                  (for/list ([s (in-list (reverse traces))]
+                             #:when (regexp-match? (regexp-quote (path->string lib)) s))
+                    (string-append "\n   " s)))))
+  (try-exe dest "This is 42.\n" #f #:dist? #f)
+  (delete-directory/files dir))
+
+;; ----------------------------------------
 
 (define planet (build-path (find-console-bin-dir) (if (eq? 'windows (system-type))
                                                       "planet.exe"
@@ -832,6 +899,7 @@
 (try-planet)
 (try-*sl)
 (try-source)
+(try-compiled-roots)
 (when (eq? 'windows (system-type))
   (try-embedded-dlls))
 

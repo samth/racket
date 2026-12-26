@@ -351,9 +351,18 @@
       [`(values ,exps ...)
        (cond
          [(and ids (= (length ids) (length exps)))
-          (for ([id (in-list ids)]
+          ;; No `id` is ready until all `exps` are evaluated, so collect
+          ;; delays on temporary names, and then move them to `ids`
+          (define tmps (for/list ([id (in-list ids)]) (gensym)))
+          (for ([tmp (in-list tmps)]
                 [exp (in-list exps)])
-            (find-mutated! exp (list id)))]
+            (find-mutated! exp (list tmp)))
+          (for ([id (in-list ids)]
+                [tmp (in-list tmps)])
+            (define state (hash-ref mutated tmp #f))
+            (when state
+              (hash-remove! mutated tmp)
+              (delay! (list id) state)))]
          [else
           (for ([exp (in-list exps)])
             (find-mutated! exp #f))])]

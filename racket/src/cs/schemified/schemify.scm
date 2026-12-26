@@ -28930,38 +28930,111 @@
                                                        app_0
                                                        (length exps_0)))
                                                     #f)
-                                                (begin
-                                                  (letrec*
-                                                   ((for-loop_0
-                                                     (|#%name|
-                                                      for-loop
-                                                      (lambda (lst_0 lst_1)
-                                                        (if (if (pair? lst_0)
-                                                              (pair? lst_1)
-                                                              #f)
-                                                          (let ((id_0
-                                                                 (unsafe-car
-                                                                  lst_0)))
-                                                            (let ((rest_0
-                                                                   (unsafe-cdr
+                                                (let ((tmps_0
+                                                       (1/reverse
+                                                        (letrec*
+                                                         ((for-loop_0
+                                                           (|#%name|
+                                                            for-loop
+                                                            (lambda (fold-var_0
+                                                                     lst_0)
+                                                              (if (pair? lst_0)
+                                                                (let ((id_0
+                                                                       (unsafe-car
+                                                                        lst_0)))
+                                                                  (let ((rest_0
+                                                                         (unsafe-cdr
+                                                                          lst_0)))
+                                                                    (let ((fold-var_1
+                                                                           (let ((fold-var_1
+                                                                                  (cons
+                                                                                   (gensym)
+                                                                                   fold-var_0)))
+                                                                             (values
+                                                                              fold-var_1))))
+                                                                      (for-loop_0
+                                                                       fold-var_1
+                                                                       rest_0))))
+                                                                fold-var_0)))))
+                                                         (for-loop_0
+                                                          null
+                                                          ids_1)))))
+                                                  (begin
+                                                    (letrec*
+                                                     ((for-loop_0
+                                                       (|#%name|
+                                                        for-loop
+                                                        (lambda (lst_0 lst_1)
+                                                          (if (if (pair? lst_0)
+                                                                (pair? lst_1)
+                                                                #f)
+                                                            (let ((tmp_0
+                                                                   (unsafe-car
                                                                     lst_0)))
-                                                              (let ((exp_0
-                                                                     (unsafe-car
-                                                                      lst_1)))
-                                                                (let ((rest_1
-                                                                       (unsafe-cdr
+                                                              (let ((rest_0
+                                                                     (unsafe-cdr
+                                                                      lst_0)))
+                                                                (let ((exp_0
+                                                                       (unsafe-car
                                                                         lst_1)))
-                                                                  (begin
-                                                                    (find-mutated!_0
-                                                                     exp_0
-                                                                     (list
-                                                                      id_0))
-                                                                    (for-loop_0
-                                                                     rest_0
-                                                                     rest_1))))))
-                                                          (values))))))
-                                                   (for-loop_0 ids_1 exps_0))
-                                                  (void))
+                                                                  (let ((rest_1
+                                                                         (unsafe-cdr
+                                                                          lst_1)))
+                                                                    (begin
+                                                                      (find-mutated!_0
+                                                                       exp_0
+                                                                       (list
+                                                                        tmp_0))
+                                                                      (for-loop_0
+                                                                       rest_0
+                                                                       rest_1))))))
+                                                            (values))))))
+                                                     (for-loop_0
+                                                      tmps_0
+                                                      exps_0))
+                                                    (void)
+                                                    (letrec*
+                                                     ((for-loop_0
+                                                       (|#%name|
+                                                        for-loop
+                                                        (lambda (lst_0 lst_1)
+                                                          (if (if (pair? lst_0)
+                                                                (pair? lst_1)
+                                                                #f)
+                                                            (let ((id_0
+                                                                   (unsafe-car
+                                                                    lst_0)))
+                                                              (let ((rest_0
+                                                                     (unsafe-cdr
+                                                                      lst_0)))
+                                                                (let ((tmp_0
+                                                                       (unsafe-car
+                                                                        lst_1)))
+                                                                  (let ((rest_1
+                                                                         (unsafe-cdr
+                                                                          lst_1)))
+                                                                    (begin
+                                                                      (let ((state_0
+                                                                             (hash-ref
+                                                                              mutated_0
+                                                                              tmp_0
+                                                                              #f)))
+                                                                        (if state_0
+                                                                          (begin
+                                                                            (hash-remove!
+                                                                             mutated_0
+                                                                             tmp_0)
+                                                                            (delay!_0
+                                                                             (list
+                                                                              id_0)
+                                                                             state_0))
+                                                                          (void)))
+                                                                      (for-loop_0
+                                                                       rest_0
+                                                                       rest_1))))))
+                                                            (values))))))
+                                                     (for-loop_0 ids_1 tmps_0))
+                                                    (void)))
                                                 (begin
                                                   (letrec*
                                                    ((for-loop_0

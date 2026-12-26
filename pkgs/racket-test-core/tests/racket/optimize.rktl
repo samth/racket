@@ -8105,4 +8105,31 @@
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; ----------------------------------------
+;; Check use-before-definition detection when one expression in `values`
+;; refers to a variable that is bound to an earlier procedure in the
+;; same `values`
+
+(let ([undefined? (lambda (x)
+                    (and (exn:fail:contract:variable? x)
+                         (eq? 'y (exn:fail:contract:variable-id x))))])
+  (for ([first-e (in-list '((lambda () 6) (list 1) (let ([q 5]) (lambda () q))))]
+        #:when #t
+        [second-e (in-list '((list y) y (begin (set! y 4) 1)))])
+    (define def `(define-values (y x) (values ,first-e ,second-e)))
+    (define (check e)
+      (parameterize ([current-namespace (make-base-namespace)])
+        (err/rt-test (eval e) undefined?)))
+    (check `(let () ,def x))
+    (check `(letrec-values ([(y x) (values ,first-e ,second-e)]) x))
+    (check `(begin
+              (module m racket/base ,def (list y x))
+              (dynamic-require ''m #f)))
+    (unless (and (pair? second-e) (eq? 'begin (car second-e)))
+      (check def))))
+
+(test 6 (let ()
+          (define-values (y x) (values (lambda () 6) (lambda () (y))))
+          x))
+
 (report-errs)

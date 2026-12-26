@@ -248,7 +248,8 @@
                            #:copy-variable-phase-level copy-variable-phase-level
                            #:copy-variable-as-constant? copy-variable-as-constant?
                            #:skip-variable-phase-level skip-variable-phase-level
-                           #:initial-require? initial-require?
+                           ;; a label require can conflict with itself
+                           #:initial-require? (and phase-shift initial-require?)
                            #:who who)
          (set! initial-require? #f)]))))
 

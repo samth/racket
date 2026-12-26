@@ -4393,6 +4393,13 @@ case of module-leve bindings; it doesn't cover local bindings.
     (let ([ns (make-base-namespace)])
       (parameterize ([current-namespace ns])
         (eval m)
+        (err/rt-test/once (eval '(#%require (for-label 'provides-at-multiple-phases-and-spaces)))
+                          exn:fail:syntax?
+                          #rx"identifier already required for label")))
+
+    (let ([ns (make-base-namespace)])
+      (parameterize ([current-namespace ns])
+        (eval m)
         (namespace-require '(just-meta 0 (for-label 'provides-at-multiple-phases-and-spaces)))
         ;; should replace existing with no error:
         (namespace-require '(just-meta 1 (for-label 'provides-at-multiple-phases-and-spaces))))))

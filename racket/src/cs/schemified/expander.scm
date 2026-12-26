@@ -33978,8 +33978,10 @@
                                                                 (if req_0
                                                                   req_0
                                                                   top-req_0)))
-                                                           (let ((initial-require?150_0
-                                                                  initial-require?_0))
+                                                           (let ((temp150_0
+                                                                  (if phase-shift_0
+                                                                    initial-require?_0
+                                                                    #f)))
                                                              (let ((temp136_1
                                                                     temp136_0))
                                                                (perform-require!.1
@@ -33988,7 +33990,7 @@
                                                                 #f
                                                                 copy-variable-as-constant?11_0
                                                                 copy-variable-phase-level10_0
-                                                                initial-require?150_0
+                                                                temp150_0
                                                                 just-meta_0
                                                                 just-space_0
                                                                 phase-shift_0

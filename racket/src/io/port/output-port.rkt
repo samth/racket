@@ -113,7 +113,7 @@
        (port-unlock out)
        (cond
          [(evt? v)
-          (values #f (replace-evt v self-evt))]
+          (values #f (replace-evt v (lambda (v) self-evt)))]
          [(procedure? v)
           (values #f (delayed-poll v))]
          [else

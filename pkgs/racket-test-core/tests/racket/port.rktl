@@ -977,6 +977,15 @@
     (err/rt-test/once (sync (write-bytes-avail-evt #"hello" stdin-out))
                       exn:fail:filesystem?)))
 
+;; `write-bytes-avail-evt` on a full pipe is not ready until there's room
+(let-values ([(i o) (make-pipe 2)])
+  (write-bytes #"ab" o)
+  (define evt (write-bytes-avail-evt #"cde" o))
+  (test #f sync/timeout 0 evt)
+  (test #"a" read-bytes 1 i)
+  (test 1 sync/timeout 0 evt)
+  (test #"bc" read-bytes 2 i))
+
 ;; A part that accumulates bytes as characters in a list,
 ;;  but not in a thread-safe way:
 (define accum-list null)

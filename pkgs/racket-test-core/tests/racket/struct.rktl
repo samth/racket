@@ -2175,6 +2175,44 @@
 (test #f prefab-key? '(v #(1 1)))
 (test #f prefab-key? '(v 2 #(0 0)))
 (err/rt-test (make-prefab-struct '(v 2 #(1 1)) 1 2) exn:fail:contract?)
+
+;; ----------------------------------------
+;; Comparing prefab keys can run arbitrary code for an auto value
+
+(let ()
+  (define compare (lambda (a b) #t))
+  (struct auto (v)
+    #:property prop:equal+hash
+    (list (lambda (a b eql?) (compare (auto-v a) (auto-v b)))
+          (lambda (a hc) 1)
+          (lambda (a hc) 1)))
+  (define (get v)
+    (prefab-key->struct-type (list 'prefab-with-auto 0 (list 1 (auto v))) 1))
+  (define one (get 1))
+  (test #t eq? one (get 2))
+
+  (set! compare (lambda (a b) (raise 'compare)))
+  (err/rt-test (get 1) (lambda (x) (eq? x 'compare)))
+  ;; Make sure that the exception doesn't prevent further thread swaps
+  (let ([t (thread (lambda ()
+                     (let loop ([n 300000000])
+                       (unless (eqv? n 0)
+                         (loop (sub1 n))))))])
+    (test #f sync/timeout 0.01 t)
+    (kill-thread t))
+
+  ;; Comparison can block and can itself use prefab keys
+  (set! compare (lambda (a b)
+                  (sync (thread (lambda () (prefab-key->struct-type 'prefab-in-compare 3))))
+                  (eqv? a b)))
+  (define two (get 2))
+  (define three (get 3))
+  (test #f eq? one two)
+  (test #f eq? one three)
+  (test #f eq? two three)
+  (test #t eq? one (get 1))
+  (test #t eq? two (get 2))
+  (test #t eq? three (get 3)))
 (err/rt-test (read (open-input-string "#s((v #(0 0)) 1)")) exn:fail:read?)
 (err/rt-test (read (open-input-string "#s((v #(340282366920938463463374607431768211456)) 1)"))
              exn:fail:read?)

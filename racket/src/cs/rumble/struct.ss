@@ -998,22 +998,38 @@
     (record-type-uid
      (prefab-key+count->rtd (cons prefab-key total*-count)))))
 
-;; An emphemeron-weak, `equal?`-based hash table that maps (cons prefab-key
-;; total-field-count) to rtd. We'll create a table without a lock, and
-;; we'll use it for all places, which means that we need to use a
-;; global lock to access the table. Compute a hash code outside the
-;; lock, though, just in case computing the code needs the lock.
+;; A weak hash table of buckets, where a bucket is a mutable pair of a
+;; hash code and a weak list of the rtds whose keys have that hash code.
+;; Each rtd retains its bucket. We'll create a table without a lock, and
+;; we'll use it for all places, which means that we need to use a global
+;; lock to access the table or change a bucket. A prefab key can contain
+;; an arbitrary auto-field value, however, so hashing or comparing keys
+;; can run arbitrary code, and that must be done outside the lock.
 (define prefabs #f)
 
-;; Call with lock:
-(define (prefab-ref prefab-key+count code)
-  (and prefabs
-       (hashtable-ref prefabs (cons code prefab-key+count) #f)))
+(define (prefab-code->bucket code)
+  (let ([bucket (cons code '())])
+    (with-global-lock
+     (unless prefabs
+       (set! prefabs (make-weak-hashtable car (lambda (a b)
+                                                (and (pair? a) ; not a broken weak reference
+                                                     (eqv? (car a) (car b)))))))
+     (car (hashtable-cell prefabs bucket #t)))))
+
+(define (prefab-ref rtds prefab-key+count)
+  (and (pair? rtds)
+       (let ([rtd (car rtds)])
+         (if (and (not (bwp-object? rtd))
+                  (equal? (getprop (record-type-uid rtd) 'prefab-key+count #f)
+                          prefab-key+count))
+             rtd
+             (prefab-ref (cdr rtds) prefab-key+count)))))
 
 (define (prefab-key+count->rtd prefab-key+count)
-  (let ([code (equal-hash-code prefab-key+count)])
+  (let* ([bucket (prefab-code->bucket (equal-hash-code prefab-key+count))]
+         [rtds (cdr bucket)])
     (cond
-     [(with-global-lock (prefab-ref prefab-key+count code))
+     [(prefab-ref rtds prefab-key+count)
       => (lambda (rtd) rtd)]
      [else
       (let* ([prefab-key (car prefab-key+count)]
@@ -1044,19 +1060,22 @@
                                                   #f   ; props
                                                   'prefab)] ; insp
              [mutables (prefab-key-mutables prefab-key total-count)])
-        (with-global-lock
-         (cond
-          [(prefab-ref prefab-key+count code)
-           ;; rtd was created concurrently
-           => (lambda (rtd) rtd)]
-          [else
-           (let ([pr (cons code prefab-key+count)])
-             (putprop uid 'prefab-key+count prefab-key+count)
-             (putprop uid 'prefab-pr pr) ; retain
-             (unless prefabs (set! prefabs (make-ephemeron-hashtable car equal?)))
-             (hashtable-set! prefabs pr rtd)
-             (register-mutables! mutables rtd parent-rtd)
-             rtd)])))])))
+        (putprop uid 'prefab-key+count prefab-key+count)
+        (putprop uid 'prefab-bucket bucket) ; retain
+        (let loop ([rtds rtds])
+          (cond
+           [(with-global-lock
+             (and (eq? rtds (cdr bucket))
+                  (begin
+                    (register-mutables! mutables rtd parent-rtd)
+                    (set-cdr! bucket (weak-cons rtd (#%remq! #!bwp rtds)))
+                    #t)))
+            rtd]
+           [else
+            ;; other rtds were created concurrently
+            (let ([rtds (cdr bucket)])
+              (or (prefab-ref rtds prefab-key+count)
+                  (loop rtds)))])))])))
 
 (define (register-mutables! mutables rtd parent-rtd)
   (unless (and (equal? '#() mutables)

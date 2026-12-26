@@ -572,6 +572,16 @@
                                 (choice-evt always-evt never-evt)
                                 (loop (sub1 n)))))))
   (test #f ormap (lambda (n) (sync/timeout 0 n)) ns))
+
+;; If a `nack-guard-evt` function returns an empty `choice-evt`,
+;; then the NACK is ready, the same as for `never-evt`:
+(for ([empty (list never-evt (choice-evt) (choice-evt (choice-evt)))])
+  (define n #f)
+  (test #f sync/timeout 0 (nack-guard-evt (lambda (nack) (set! n nack) empty)))
+  (test (void) sync/timeout 0 n)
+  (test 'ok sync (nack-guard-evt (lambda (nack) (set! n nack) empty))
+        (wrap-evt always-evt (lambda (v) 'ok)))
+  (test (void) sync/timeout 0 n))
   
 
 ;; ----------------------------------------

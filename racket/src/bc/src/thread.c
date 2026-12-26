@@ -6865,6 +6865,12 @@ static void set_sync_target(Syncing *syncing, int i, Scheme_Object *target,
       /* 1 thing in set? Flattening is easy! */
       evt_set->argv[i] = wts->argv[0];
       evt_set->ws[i] = wts->ws[0];
+    } else if (wts->argc == 0) {
+      /* Empty set is `never-evt`, which keeps any NACKs for `i`: */
+      Evt *ww;
+      evt_set->argv[i] = scheme_never_ready_evt;
+      ww = find_evt(scheme_never_ready_evt);
+      evt_set->ws[i] = ww;
     } else {
       /* Inline the set (in place) */
       Scheme_Object **argv;

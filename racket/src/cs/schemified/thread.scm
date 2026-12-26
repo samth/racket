@@ -10839,11 +10839,13 @@
                                                       sr_0))))))))
                                         (if (not new-syncers_0)
                                           (begin
-                                            (syncer-remove! sr_0 s32_0)
+                                            (set-syncer-evt!
+                                             sr_0
+                                             the-never-evt)
                                             (end-atomic/no-barrier-exit)
                                             (loop_0
-                                             (syncer-next sr_0)
-                                             0
+                                             sr_0
+                                             (add1 retries_0)
                                              polled-all-so-far?_0
                                              no-wrappers?_0))
                                           (begin

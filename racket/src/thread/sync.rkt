@@ -481,10 +481,11 @@
                                               (syncer-abandons sr))))
           (cond
             [(not new-syncers)
-             ;; Empty choice, so drop it:
-             (syncer-remove! sr s)
+             ;; Empty choice is `never-evt`, which is dropped only if
+             ;; there are no abandon callbacks:
+             (set-syncer-evt! sr never-evt)
              (end-atomic/no-barrier-exit)
-             (loop (syncer-next sr) 0 polled-all-so-far? no-wrappers?)]
+             (loop sr (add1 retries) polled-all-so-far? no-wrappers?)]
             [else
              ;; Splice in new syncers, and start there
              (syncer-replace! sr new-syncers s)

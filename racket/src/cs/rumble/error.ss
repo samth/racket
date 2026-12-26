@@ -15,6 +15,8 @@
   
 (define (do-raise v)
   #;(#%printf "~s\n" (exn->string v))
+  ;; Handlers can be outside a future, so block a future
+  (maybe-future-barricade the-root-continuation-prompt-tag)
   (let ([get-next-h (continuation-mark-set->iterator (current-continuation-marks/no-trace)
                                                      (list exception-handler-key)
                                                      #f

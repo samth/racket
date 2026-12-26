@@ -919,6 +919,15 @@ We should also test deep continuations.
                                      (raise exn)))])
         (touch f))))
 
+  ;; raising a non-exception value finds a handler at the touch site:
+  (let ()
+    (define f (func (lambda () (raise 5))))
+    (sleep 0.1)
+    (check-equal? (with-handlers ([number? values]) (touch f)) 5)
+    (define g (func (lambda () (with-handlers ([number? add1]) (raise 5)))))
+    (sleep 0.1)
+    (check-equal? (touch g) 6))
+
   ;; check list-refs
   (let ()
     (define l (build-list 100000 add1))

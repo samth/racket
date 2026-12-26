@@ -225,6 +225,19 @@
   (test 'done place-channel-get (dynamic-place fn 'main))
   (delete-file fn))
 
+;; Sharing within a message is preserved, and a message with a lot
+;; of sharing is copied without unfolding it
+(let-values ([(in out) (place-channel)])
+  (define b (box 1))
+  (place-channel-put in (list b b))
+  (define r (place-channel-get out))
+  (test #t eq? (car r) (cadr r))
+  (define dag (for/fold ([v (box 0)]) ([i 64]) (vector v v)))
+  (test #t values (place-message-allowed? dag))
+  (place-channel-put in dag)
+  (define r2 (place-channel-get out))
+  (test #t values (eq? (vector-ref r2 0) (vector-ref r2 1))))
+
 ;; ----------------------------------------
 
 (report-errs)

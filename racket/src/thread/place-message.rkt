@@ -22,7 +22,8 @@
   #:authentic)
 
 (define (allowed? v #:direct? direct?)
-  (let loop ([v v] [graph #hasheq()])
+  (define graph (make-hasheq)) ; a value seen before is ok or being checked
+  (let loop ([v v])
     (or (number? v)
         (char? v)
         (boolean? v)
@@ -38,38 +39,43 @@
         (null? v)
         (and (pair? v)
              (or (hash-ref graph v #f)
-                 (let ([graph (hash-set graph v #t)])
-                   (and (loop (car v) graph)
-                        (loop (cdr v) graph)))))
+                 (begin
+                   (hash-set! graph v #t)
+                   (and (loop (car v))
+                        (loop (cdr v))))))
         (and (box? v)
              (or (not direct?)
                  (and (immutable? v)
                       (not (impersonator? v))))
              (or (hash-ref graph v #f)
-                 (let ([graph (hash-set graph v #t)])
-                   (loop (unbox v) graph))))
+                 (begin
+                   (hash-set! graph v #t)
+                   (loop (unbox v)))))
         (and (vector? v)
              (or (not direct?)
                  (and (immutable? v)
                       (not (impersonator? v))))
              (or (hash-ref graph v #f)
-                 (let ([graph (hash-set graph v #t)])
+                 (begin
+                   (hash-set! graph v #t)
                    (for/and ([e (in-vector v)])
-                     (loop e graph)))))
+                     (loop e)))))
         (and (immutable-prefab-struct-key v)
              (or (hash-ref graph v #f)
-                 (let ([graph (hash-set graph v #t)])
+                 (begin
+                   (hash-set! graph v #t)
                    (for/and ([e (in-vector (struct->vector v))])
-                     (loop e graph)))))
+                     (loop e)))))
         (and (hash? v)
              (or (not direct?)
                  (and (immutable? v)
                       (not (impersonator? v))))
              (or (hash-ref graph v #f)
-                 (let ([graph (hash-set graph v #t)])
+                 (begin
+                   (hash-set! graph v #t)
                    (for/and ([(k v) (in-hash v)])
-                     (and (loop k graph)
-                          (loop v graph))))))
+                     (and (loop k)
+                          (loop v))))))
         (and (not direct?)
              (or (cpointer? v)
                  (and (or (fxvector? v)
@@ -94,14 +100,17 @@
 (define (message-ize v fail)
   (define graph #f)
   (define used #f)
+  (define shared #f)
   (define (maybe-ph ph v new-v)
     (cond
-      [(and used (hash-ref used ph #f))
+      [(or (and used (hash-ref used ph #f))
+           (eq? 'shared (hash-ref shared v #f)))
        (placeholder-set! ph new-v)
        ph]
       [else
        (hash-remove! graph v)
        new-v]))
+  (define msg v)
   (define new-v
     (let loop ([v v])
       (cond
@@ -120,7 +129,9 @@
              v
              (bytes->immutable-bytes v))]
         [else
-         (unless graph (set! graph (make-hasheq)))
+         (unless graph
+           (set! graph (make-hasheq))
+           (set! shared (find-shared msg)))
          (cond
            [(hash-ref graph v #f)
             => (lambda (v)
@@ -175,6 +186,32 @@
                 (fail))]
            [else (fail)])])))
   (message-ized new-v))
+
+;; Maps each value that is reachable more than once to 'shared, so
+;; that `message-ize` can keep that sharing instead of copying the value
+;; for each path to it; impersonators are left alone to avoid calling
+;; their interposition procedures an extra time
+(define (find-shared v)
+  (define seen (make-hasheq))
+  (let loop ([v v])
+    (when (and (or (pair? v)
+                   (box? v)
+                   (vector? v)
+                   (hash? v)
+                   (immutable-prefab-struct-key v))
+               (not (impersonator? v)))
+      (cond
+        [(hash-ref seen v #f)
+         (hash-set! seen v 'shared)]
+        [else
+         (hash-set! seen v 'once)
+         (cond
+           [(pair? v) (loop (car v)) (loop (cdr v))]
+           [(box? v) (loop (unbox v))]
+           [(vector? v) (for ([e (in-vector v)]) (loop e))]
+           [(hash? v) (for ([(k e) (in-hash v)]) (loop k) (loop e))]
+           [else (for ([e (in-vector (struct->vector v) 1)]) (loop e))])])))
+  seen)
 
 (define (un-message-ize v)
   (if (message-ized? v)

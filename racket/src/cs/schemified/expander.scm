@@ -42807,16 +42807,23 @@
                               (let ((rest_0 (unsafe-cdr lst_0)))
                                 (let ((table_3
                                        (let ((table_3
-                                              (let ((key_0
-                                                     (string->symbol
-                                                      (number->string pos_0))))
-                                                (let ((val_0
-                                                       (compiled-in-memory-linklet-directory
-                                                        cim_0)))
-                                                  (let ((key_1 key_0))
+                                              (let ((ld_0
+                                                     (compiled-in-memory-linklet-directory
+                                                      cim_0)))
+                                                (let ((app_0
+                                                       (string->symbol
+                                                        (number->string
+                                                         pos_0))))
+                                                  (let ((key_0 app_0)
+                                                        (val_0
+                                                         (if (linklet-bundle?$1
+                                                              ld_0)
+                                                           (1/hash->linklet-directory
+                                                            (hasheq #f ld_0))
+                                                           ld_0)))
                                                     (hash-set
                                                      table_2
-                                                     key_1
+                                                     key_0
                                                      val_0))))))
                                          (values table_3))))
                                   (for-loop_0 table_3 rest_0 (+ pos_0 1)))))

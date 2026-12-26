@@ -30,9 +30,12 @@
     (define sequence-ht
       (for/hasheq ([cim (in-list cims)]
                    [i (in-naturals)])
+        (define ld (compiled-in-memory-linklet-directory cim))
         (values (string->symbol (number->string i))
-                (compiled-in-memory-linklet-directory
-                 cim))))
+                ;; a module without submodules is a bundle
+                (if (linklet-bundle? ld)
+                    (hash->linklet-directory (hasheq #f ld))
+                    ld))))
     (define ht (if merge-serialization?
                    (hash-set sequence-ht
                              'data

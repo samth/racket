@@ -4195,6 +4195,24 @@ case of module-leve bindings; it doesn't cover local bindings.
     (void)))
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; A top-level `begin` can compile a module declaration that is
+;; not last
+
+(let ([c (parameterize ([current-namespace (make-base-namespace)])
+           (compile '(begin (module begin-before-5 '#%kernel
+                              (#%provide x)
+                              (define-values (x) 3))
+                            5)))])
+  (define o (open-output-bytes))
+  (write c o)
+  (for ([c (list c
+                 (parameterize ([read-accept-compiled #t])
+                   (read (open-input-bytes (get-output-bytes o)))))])
+    (parameterize ([current-namespace (make-base-namespace)])
+      (test 5 eval c)
+      (test 3 dynamic-require ''begin-before-5 'x))))
+
+;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Make sure a top-level `begin` can be instantiated from
 ;; machine-independent form
 

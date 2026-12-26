@@ -47,6 +47,9 @@
                  #:succeeds? [succeeds? #f] ; weakens `ordered?` to allow more reordering
                  #:parameter-ok? [parameter-ok? #f] ; weakens `pure?` to allow parameter lookup
                  #:result-arity [result-arity 1])
+  ;; `letrec` variables without a value yet; `mutated` doesn't have that
+  ;; information for an expression that the "mutated.rkt" pass hasn't visited
+  (define not-ready #hasheq())
   (let simple? ([e e] [result-arity result-arity])
     (define-syntax-rule (cached expr)
       (let* ([c (hash-ref simples e #(0 0 1))]
@@ -85,6 +88,19 @@
            [else
             (and (simple? (car es) #f)
                  (loop (cdr es)))]))))
+    (define (simple-letrec? idss rhss body)
+      (cached
+       (begin
+         (for* ([ids (in-list idss)]
+                [id (in-list ids)])
+           (set! not-ready (hash-set not-ready (unwrap id) #t)))
+         (and (for/and ([ids (in-list idss)]
+                        [rhs (in-list rhss)])
+                (and (simple? rhs (length ids))
+                     (for ([id (in-list ids)])
+                       (set! not-ready (hash-remove not-ready (unwrap id))))
+                     #t))
+              (simple? body result-arity)))))
     (define (ok-to-call? proc-name v n-args)
       (if pure?
           (and (or (if no-alloc?
@@ -148,16 +164,9 @@
                (simple? rhs 1))
              (simple? body result-arity)))]
       [`(letrec-values ([(,idss ...) ,rhss] ...) ,body)
-       (cached
-        (and (for/and ([ids (in-list idss)]
-                       [rhs (in-list rhss)])
-               (simple? rhs (length ids)))
-             (simple? body result-arity)))]
+       (simple-letrec? idss rhss body)]
       [`(letrec* ([,ids ,rhss] ...) ,body)
-       (cached
-        (and (for/and ([rhs (in-list rhss)])
-               (simple? rhs 1))
-             (simple? body result-arity)))]
+       (simple-letrec? (for/list ([id (in-list ids)]) (list id)) rhss body)]
       [`(begin ,es ...)
        (simple-begin? es)]
       [`(begin-unsafe ,es ...)
@@ -216,6 +225,7 @@
        (let ([e (unwrap e)])
          (and (returns 1)
               (or (and (symbol? e)
+                       (not (hash-ref not-ready e #f))
                        (if pure?
                            (simple-mutated-state? (hash-ref mutated e #f))
                            (not (too-early-mutated-state? (hash-ref mutated e #f)))))

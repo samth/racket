@@ -8105,4 +8105,21 @@
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; ----------------------------------------
+;; Check that an unused construction is not discarded when it
+;; contains a `letrec` that refers to a variable too early
+
+(for ([clauses (in-list '(([a a])
+                          ([a b] [b a])
+                          ([a b] [b 1])
+                          ([a (list b)] [b 1])))])
+  (define e `(list (letrec ,clauses 1)))
+  (define (check e)
+    (err/rt-test (eval e) exn:fail:contract:variable?))
+  (check `(let () (define x ,e) 3))
+  (check `(let ([x ,e]) 3))
+  (check `(let () (define x (list ,e)) 3)))
+
+(test 3 (let () (define x (list (letrec ([a (lambda () b)] [b 1] [c b]) 1))) 3))
+
 (report-errs)

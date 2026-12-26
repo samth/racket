@@ -2191,6 +2191,15 @@
              exn:fail:contract? #rx"index for procedure")
 (err/rt-test (make-struct-type 'a #f 1 0 #f null (current-inspector) 100000000)
              exn:fail:contract? #rx"index for procedure")
+;; Same for an index as the only property, using the primitive
+;; `prop:procedure` instead of the `racket/base` variant
+(let ([prop:procedure (dynamic-require ''#%kernel 'prop:procedure)])
+  (define (make v)
+    (make-struct-type 'a #f 1 0 #f (list (cons prop:procedure v))))
+  (err/rt-test (make 1) exn:fail:contract? #rx"index for procedure")
+  (err/rt-test (make 100000000) exn:fail:contract? #rx"index for procedure")
+  (err/rt-test (make 0) exn:fail:contract? #rx"not specified as immutable")
+  (err/rt-test (make 'no) exn:fail:contract? #rx"contract for prop:procedure"))
 
 ;; ----------------------------------------
 ;; Report malformed struct-copy correctly

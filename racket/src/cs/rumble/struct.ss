@@ -418,7 +418,9 @@
                                                   "in list" immutables))
                          (loop (hash-set ht i #t) (cdr imms)))]))
 
-                  (let ([v (eq-hashtable-ref props-table prop:procedure #f)])
+                  (let ([v (if (eq? props-table empty-props-table)
+                               proc-val
+                               (eq-hashtable-ref props-table prop:procedure #f))])
                     (when v
                       (cond
                         [(exact-nonnegative-integer? v)

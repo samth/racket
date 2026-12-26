@@ -18,8 +18,12 @@ The evaluation handler is a procedure that takes a top-level form and
 evaluates it, returning the resulting values. The @tech{evaluation
 handler} is called by @racket[eval], @racket[eval-syntax], the default
 @tech{load handler}, and @racket[read-eval-print-loop] to evaluate a
-top-level form. The handler should evaluate its argument in tail
-position.
+top-level form. The handler should evaluate the last form in its
+argument without an intervening @tech{prompt}, so that the form can
+access the continuation of the handler call. The default handler does
+not evaluate the form in tail position, however; for example, a
+@tech{continuation mark} set by the form does not replace a mark with
+the same key on the handler call's continuation.
 
 The @racket[_top-level-form] provided to the handler can be a
 @tech{syntax object}, a compiled form, a compiled form wrapped as a

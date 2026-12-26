@@ -31682,99 +31682,99 @@
                                                 (symbol-interned? out-sym_0))
                                              any-already-defined?_0
                                              (let ((any-already-defined?_1
-                                                    (begin
-                                                      (if symbols-accum33_0
-                                                        (hash-set!
-                                                         symbols-accum33_0
+                                                    (if (hash-ref
+                                                         excepts32_0
                                                          out-sym_0
-                                                         #t)
-                                                        (void))
-                                                      (if (hash-ref
-                                                           excepts32_0
+                                                         #f)
+                                                      (begin
+                                                        (if symbols-accum33_0
+                                                          (hash-set!
+                                                           symbols-accum33_0
                                                            out-sym_0
-                                                           #f)
-                                                        #f
-                                                        (let ((sym_0
-                                                               (if (not
-                                                                    prefix31_0)
-                                                                 out-sym_0
-                                                                 (string->symbol
-                                                                  (let ((app_0
-                                                                         (symbol->string
-                                                                          prefix31_0)))
-                                                                    (string-append
-                                                                     app_0
-                                                                     (symbol->string
-                                                                      out-sym_0)))))))
-                                                          (let ((bound-status_0
-                                                                 (if (if check-and-remove?36_0
-                                                                       (let ((or-part_0
-                                                                              (not
-                                                                               shortcut-table_0)))
-                                                                         (if or-part_0
-                                                                           or-part_0
-                                                                           (hash-ref
-                                                                            shortcut-table_0
-                                                                            sym_0
-                                                                            #f)))
-                                                                       #f)
-                                                                   (let ((id_0
-                                                                          (datum->syntax$1
-                                                                           s-at-space_0
-                                                                           sym_0
-                                                                           s-at-space_0)))
-                                                                     (begin
-                                                                       (adjust-shadow-requires!
-                                                                        r+p47_0
-                                                                        id_0
-                                                                        phase_0
-                                                                        space_0)
-                                                                       (let ((temp119_0
-                                                                              (requires+provides-definitions-shadow-imports?
-                                                                               r+p47_0)))
-                                                                         (let ((temp125_0
-                                                                                (lambda ()
-                                                                                  (provide-binding-to-require-binding.1
-                                                                                   mpi_0
-                                                                                   phase-level51_0
-                                                                                   provide-phase+space53_0
-                                                                                   self49_0
-                                                                                   binding/p_0
-                                                                                   sym_0))))
-                                                                           (let ((temp119_1
-                                                                                  temp119_0))
-                                                                             (check-not-defined.1
-                                                                              accum-update-nominals37_0
-                                                                              temp119_1
-                                                                              #t
-                                                                              in34_0
-                                                                              #t
-                                                                              temp125_0
-                                                                              who38_0
-                                                                              r+p47_0
-                                                                              id_0
-                                                                              phase_0
-                                                                              space_0))))))
-                                                                   #f)))
-                                                            (let ((already-defined?_0
-                                                                   (eq?
-                                                                    bound-status_0
-                                                                    'defined)))
-                                                              (begin
-                                                                (if already-defined?_0
-                                                                  (void)
-                                                                  (hash-set!
+                                                           #t)
+                                                          (void))
+                                                        #f)
+                                                      (let ((sym_0
+                                                             (if (not
+                                                                  prefix31_0)
+                                                               out-sym_0
+                                                               (string->symbol
+                                                                (let ((app_0
+                                                                       (symbol->string
+                                                                        prefix31_0)))
+                                                                  (string-append
+                                                                   app_0
+                                                                   (symbol->string
+                                                                    out-sym_0)))))))
+                                                        (let ((bound-status_0
+                                                               (if (if check-and-remove?36_0
+                                                                     (let ((or-part_0
+                                                                            (not
+                                                                             shortcut-table_0)))
+                                                                       (if or-part_0
+                                                                         or-part_0
+                                                                         (hash-ref
+                                                                          shortcut-table_0
+                                                                          sym_0
+                                                                          #f)))
+                                                                     #f)
+                                                                 (let ((id_0
+                                                                        (datum->syntax$1
+                                                                         s-at-space_0
+                                                                         sym_0
+                                                                         s-at-space_0)))
+                                                                   (begin
+                                                                     (adjust-shadow-requires!
+                                                                      r+p47_0
+                                                                      id_0
+                                                                      phase_0
+                                                                      space_0)
+                                                                     (let ((temp119_0
+                                                                            (requires+provides-definitions-shadow-imports?
+                                                                             r+p47_0)))
+                                                                       (let ((temp125_0
+                                                                              (lambda ()
+                                                                                (provide-binding-to-require-binding.1
+                                                                                 mpi_0
+                                                                                 phase-level51_0
+                                                                                 provide-phase+space53_0
+                                                                                 self49_0
+                                                                                 binding/p_0
+                                                                                 sym_0))))
+                                                                         (let ((temp119_1
+                                                                                temp119_0))
+                                                                           (check-not-defined.1
+                                                                            accum-update-nominals37_0
+                                                                            temp119_1
+                                                                            #t
+                                                                            in34_0
+                                                                            #t
+                                                                            temp125_0
+                                                                            who38_0
+                                                                            r+p47_0
+                                                                            id_0
+                                                                            phase_0
+                                                                            space_0))))))
+                                                                 #f)))
+                                                          (let ((already-defined?_0
+                                                                 (eq?
+                                                                  bound-status_0
+                                                                  'defined)))
+                                                            (begin
+                                                              (if already-defined?_0
+                                                                (void)
+                                                                (hash-set!
+                                                                 sym-to-reqds_0
+                                                                 sym_0
+                                                                 (cons-ish
+                                                                  br_0
+                                                                  (hash-ref
                                                                    sym-to-reqds_0
                                                                    sym_0
-                                                                   (cons-ish
-                                                                    br_0
-                                                                    (hash-ref
-                                                                     sym-to-reqds_0
-                                                                     sym_0
-                                                                     null))))
-                                                                (if any-already-defined?_0
-                                                                  any-already-defined?_0
-                                                                  already-defined?_0)))))))))
+                                                                   null))))
+                                                              (if any-already-defined?_0
+                                                                any-already-defined?_0
+                                                                already-defined?_0))))))))
                                                (values
                                                 any-already-defined?_1)))))
                                       (for-loop_0

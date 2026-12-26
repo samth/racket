@@ -121,6 +121,15 @@
 (syntax-test #'(module m racket/base (#%require (all-except . n))))
 (syntax-test #'(module m racket/base (#%require (all-except n 1))))
 (syntax-test #'(module m racket/base (#%require (all-except n . n))))
+
+;; `all-except` checks each excluded name, even when the number of
+;; excluded names matches the number of exports
+(module all-except-one-export '#%kernel
+  (define-values (x) 1)
+  (#%provide x))
+(syntax-test #'(module m '#%kernel (#%require (all-except 'all-except-one-export nope))))
+(syntax-test #'(#%require (all-except 'all-except-one-export nope)))
+
 (syntax-test #'(module m racket/base (#%require (rename))))
 (syntax-test #'(module m racket/base (#%require (rename . n))))
 (syntax-test #'(module m racket/base (#%require (rename 'n))))

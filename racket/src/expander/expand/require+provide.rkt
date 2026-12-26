@@ -219,9 +219,9 @@
   (define br (bulk-required provides prefix-len s provide-phase+space can-be-shadowed?))
   (for/fold ([any-already-defined? #f]) ([(out-sym binding/p) (in-hash provides)]
                                          #:unless (not (symbol-interned? out-sym)))
-    (when symbols-accum (hash-set! symbols-accum out-sym #t))
     (cond
       [(hash-ref bulk-excepts out-sym #f)
+       (when symbols-accum (hash-set! symbols-accum out-sym #t))
        #f]
       [else
        (define sym (cond

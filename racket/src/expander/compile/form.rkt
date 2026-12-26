@@ -395,7 +395,7 @@
 (define (propagate-inline-property e orig-s)
   (define v (syntax-property orig-s 'compiler-hint:cross-module-inline))
   (if v
-      (correlated-property e 'compiler-hint:cross-module-inline v)
+      (correlated-property (->correlated e) 'compiler-hint:cross-module-inline v)
       e))
 
 ;; ----------------------------------------

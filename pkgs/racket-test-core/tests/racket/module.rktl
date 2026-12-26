@@ -3994,6 +3994,15 @@ case of module-leve bindings; it doesn't cover local bindings.
 
 (parameterize ([current-output-port (open-output-bytes)])
   (dynamic-require ''regression-test-for-cross-module-inline-quoted-identifier #f))
+;; Make sure the cross-module-inline hint works on a definition that has
+;; no source location
+(parameterize ([current-namespace (make-base-namespace)])
+  (eval '(module inline-hint-without-srcloc racket/base
+           (require racket/performance-hint)
+           (provide f)
+           (begin-encourage-inline
+             (define-values (f) (lambda (x) x)))))
+  (test 5 (dynamic-require ''inline-hint-without-srcloc 'f) 5))
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 

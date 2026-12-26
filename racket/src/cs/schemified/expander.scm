@@ -42328,7 +42328,8 @@
     (let ((v_0
            (syntax-property$1 orig-s_0 'compiler-hint:cross-module-inline)))
       (if v_0
-        (syntax-property e_0 'compiler-hint:cross-module-inline v_0)
+        (let ((e_1 (datum->correlated e_0 #f)))
+          (syntax-property e_1 'compiler-hint:cross-module-inline v_0))
         e_0))))
 (define compile-module-linklet.1
   (|#%name|

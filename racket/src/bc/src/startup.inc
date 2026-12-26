@@ -37268,7 +37268,7 @@ static const char *startup_source =
 "(lambda(e_0 orig-s_0)"
 "(begin"
 "(let-values(((v_0)(syntax-property$1 orig-s_0 'compiler-hint:cross-module-inline)))"
-"(if v_0(correlated-property e_0 'compiler-hint:cross-module-inline v_0) e_0)))))"
+"(if v_0(correlated-property(->correlated e_0) 'compiler-hint:cross-module-inline v_0) e_0)))))"
 "(define-values"
 "(compile-module-linklet.1)"
 "(lambda(body-import-instances43_0"

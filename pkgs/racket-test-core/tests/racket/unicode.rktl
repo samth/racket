@@ -1748,6 +1748,15 @@
 
 (test 'so char-general-category #\u31EF) ; Unicode 15.1
 
+(err/rt-test (char-general-category 5) exn:fail:contract?)
+;; Make sure the error doesn't prevent further thread swaps
+(let ([t (thread (lambda ()
+                   (let loop ([n 300000000])
+                     (unless (eqv? n 0)
+                       (loop (sub1 n))))))])
+  (test #f sync/timeout 0.01 t)
+  (kill-thread t))
+
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Bytes converters and custodians - check that built-in conversions are
 ;; not registered

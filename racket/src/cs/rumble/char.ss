@@ -31,7 +31,8 @@
 (define (interned-char? v)
   (char? v))
 
-(define (char-general-category ch)
+(define/who (char-general-category ch)
+  (check who char? ch)
   (or (with-global-lock* (getprop (#%char-general-category ch) 'downcase #f))
       (let* ([s (#%char-general-category ch)]
              [ds (string->symbol (string-downcase (#%symbol->string s)))])

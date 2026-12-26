@@ -80,18 +80,23 @@
   (define name (reference->resolved-module-path mod #:load? #t))
   (define phase (namespace-phase ns))
   (define m-ns (namespace->module-namespace ns name phase))
+  (define (raise-not-instantiated)
+    (raise-arguments-error who
+                           "module not instantiated in the current namespace"
+                           "name" name))
   (unless m-ns
     ;; Check for declaration:
     (namespace->module/complain 'module->namespace ns name)
     ;; Must be declared, but not instantiated
-    (raise-arguments-error who
-                           "module not instantiated in the current namespace"
-                           "name" name))
+    (raise-not-instantiated))
   (unless (inspector-superior? (current-code-inspector) (namespace-inspector m-ns))
     (raise-arguments-error who
                            "current code inspector cannot access namespace of module"
                            "module name" name))
   (unless (namespace-get-root-expand-ctx m-ns)
+    ;; No context if the module is merely available
+    (unless (namespace-module-instantiated? ns name phase)
+      (raise-not-instantiated))
     ;; Instantiating the module didn't install a context, so make one now
     (namespace-set-root-expand-ctx! m-ns (make-root-expand-context
                                           #:self-mpi (namespace-mpi m-ns))))

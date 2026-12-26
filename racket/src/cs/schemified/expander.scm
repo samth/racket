@@ -19157,6 +19157,16 @@
              name82_0
              0-phase83_0)))
        (if mi_0 (module-instance-namespace mi_0) #f)))))
+(define namespace-module-instantiated?
+  (lambda (ns_0 name_0 0-phase_0)
+    (let ((mi_0
+           (namespace->module-instance.1 #f #f void ns_0 name_0 0-phase_0)))
+      (if mi_0
+        (eq?
+         'started
+         (let ((small-ht_0 (module-instance-phase-level-to-state mi_0)))
+           (hash-ref (unbox small-ht_0) 0 #f)))
+        #f))))
 (define namespace-record-module-instance-attached!
   (lambda (ns_0 mod-name_0 phase_0)
     (let ((mi_0
@@ -19221,56 +19231,56 @@
                  (let ((instantiate!_0
                         (|#%name|
                          instantiate!
-                         (lambda (all-levels?225_0
-                                  mpi221_0
-                                  run-ns222_0
-                                  skip-run?223_0
-                                  transitive-record224_0
-                                  instance-phase231_0
-                                  run-phase232_0
-                                  ns233_0)
+                         (lambda (all-levels?228_0
+                                  mpi224_0
+                                  run-ns225_0
+                                  skip-run?226_0
+                                  transitive-record227_0
+                                  instance-phase234_0
+                                  run-phase235_0
+                                  ns236_0)
                            (let ((mpi_0
-                                  (if (eq? mpi221_0 unsafe-undefined)
+                                  (if (eq? mpi224_0 unsafe-undefined)
                                     mpi104_0
-                                    mpi221_0)))
+                                    mpi224_0)))
                              (let ((run-ns_0
-                                    (if (eq? run-ns222_0 unsafe-undefined)
-                                      ns233_0
-                                      run-ns222_0)))
+                                    (if (eq? run-ns225_0 unsafe-undefined)
+                                      ns236_0
+                                      run-ns225_0)))
                                (let ((skip-run?_0
-                                      (if (eq? skip-run?223_0 unsafe-undefined)
+                                      (if (eq? skip-run?226_0 unsafe-undefined)
                                         skip-run?86_0
-                                        skip-run?223_0)))
+                                        skip-run?226_0)))
                                  (let ((transitive-modules_0
                                         (if (eq?
-                                             transitive-record224_0
+                                             transitive-record227_0
                                              unsafe-undefined)
                                           transitive-record92_0
-                                          transitive-record224_0)))
+                                          transitive-record227_0)))
                                    (let ((mi_0
                                           (let ((or-part_0
                                                  (namespace->module-instance.1
                                                   #f
                                                   #f
                                                   void
-                                                  ns233_0
+                                                  ns236_0
                                                   name_0
-                                                  instance-phase231_0)))
+                                                  instance-phase234_0)))
                                             (if or-part_0
                                               or-part_0
                                               (namespace-create-module-instance!
-                                               ns233_0
+                                               ns236_0
                                                name_0
-                                               instance-phase231_0
+                                               instance-phase234_0
                                                m_0
                                                mpi_0)))))
                                      (begin
                                        (run-module-instance!.1
-                                        all-levels?225_0
+                                        all-levels?228_0
                                         minimum-inspector91_0
                                         otherwise-available?87_0
                                         recur?90_0
-                                        run-phase232_0
+                                        run-phase235_0
                                         seen88_0
                                         seen-list89_0
                                         skip-run?_0
@@ -19320,7 +19330,7 @@
                                                 ns103_0))
                                               name_0
                                               #f))))
-                                      (let ((temp252_0
+                                      (let ((temp255_0
                                              (if skip-run?86_0
                                                skip-run?86_0
                                                defer?_0)))
@@ -19328,37 +19338,37 @@
                                          all-levels?_0
                                          unsafe-undefined
                                          unsafe-undefined
-                                         temp252_0
+                                         temp255_0
                                          transitive-record_0
                                          0
                                          0
                                          ns103_0))
-                                      (let ((temp257_0
+                                      (let ((temp260_0
                                              (let ((or-part_0
                                                     (namespace-root-namespace
                                                      ns103_0)))
                                                (if or-part_0
                                                  or-part_0
                                                  ns103_0))))
-                                        (let ((temp258_0
+                                        (let ((temp261_0
                                                (module-path-index->self-free
                                                 mpi104_0
                                                 name_0)))
-                                          (let ((temp260_0
+                                          (let ((temp263_0
                                                  (if skip-run?86_0
                                                    skip-run?86_0
                                                    defer?_0)))
-                                            (let ((temp258_1 temp258_0)
-                                                  (temp257_1 temp257_0))
+                                            (let ((temp261_1 temp261_0)
+                                                  (temp260_1 temp260_0))
                                               (instantiate!_0
                                                all-levels?_0
-                                               temp258_1
+                                               temp261_1
                                                ns103_0
-                                               temp260_0
+                                               temp263_0
                                                transitive-record_0
                                                0
                                                0
-                                               temp257_1))))))))
+                                               temp260_1))))))))
                                (if (if otherwise-available?87_0
                                      (if instance-phase105_0
                                        (if (not
@@ -19463,13 +19473,13 @@
             (if (eq? visit-phase109_0 unsafe-undefined)
               (namespace-phase ns113_0)
               visit-phase109_0)))
-       (let ((temp275_0 (add1 visit-phase_0)))
+       (let ((temp278_0 (add1 visit-phase_0)))
          (namespace-module-instantiate!.1
           #f
           #f
           #t
           #t
-          temp275_0
+          temp278_0
           hash2610
           null
           #f
@@ -19489,13 +19499,13 @@
             (if (eq? visit-phase117_0 unsafe-undefined)
               (namespace-phase ns121_0)
               visit-phase117_0)))
-       (let ((temp280_0 (add1 visit-phase_0)))
+       (let ((temp283_0 (add1 visit-phase_0)))
          (namespace-module-instantiate!.1
           #f
           #f
           #t
           #t
-          temp280_0
+          temp283_0
           hash2610
           null
           #t
@@ -19740,37 +19750,37 @@
                                                    (lambda (req-mpi_0
                                                             req-phase_0
                                                             req-recur?_0)
-                                                     (let ((temp288_0
+                                                     (let ((temp291_0
                                                             (phase+
                                                              instance-phase_0
                                                              req-phase_0)))
-                                                       (let ((temp293_0
+                                                       (let ((temp296_0
                                                               (cons
                                                                mi143_0
                                                                seen-list130_0)))
-                                                         (let ((temp297_0
+                                                         (let ((temp300_0
                                                                 (if all-levels?133_0
                                                                   (not
                                                                    (not
                                                                     req-phase_0))
                                                                   #f)))
-                                                           (let ((temp293_1
-                                                                  temp293_0)
-                                                                 (temp288_1
-                                                                  temp288_0))
+                                                           (let ((temp296_1
+                                                                  temp296_0)
+                                                                 (temp291_1
+                                                                  temp291_0))
                                                              (namespace-module-instantiate!.1
-                                                              temp297_0
+                                                              temp300_0
                                                               inspector_0
                                                               otherwise-available?127_0
                                                               req-recur?_0
                                                               run-phase125_0
                                                               new-seen_0
-                                                              temp293_1
+                                                              temp296_1
                                                               skip-run?126_0
                                                               transitive-record132_0
                                                               ns144_0
                                                               req-mpi_0
-                                                              temp288_1)))))))))
+                                                              temp291_1)))))))))
                                              (begin
                                                (if (not
                                                     (module-flattened-requires
@@ -20113,10 +20123,10 @@
 (define call-with-atomic-mode-for-cross-phase
   (lambda (atomic?_0 thunk_0)
     (if atomic?_0
-      (let ((with-handlers-predicate298_0
-             (|#%name| with-handlers-predicate298 (lambda (x_0) #t))))
-        (let ((with-handlers-handler299_0
-               (|#%name| with-handlers-handler299 (lambda (x_0) (raise x_0)))))
+      (let ((with-handlers-predicate301_0
+             (|#%name| with-handlers-predicate301 (lambda (x_0) #t))))
+        (let ((with-handlers-handler302_0
+               (|#%name| with-handlers-handler302 (lambda (x_0) (raise x_0)))))
           (let ((bpz_0 (continuation-mark-set-first #f break-enabled-key)))
             (call-handled-body
              bpz_0
@@ -20126,8 +20136,8 @@
                 bpz_0
                 (list
                  (cons
-                  with-handlers-predicate298_0
-                  with-handlers-handler299_0))))
+                  with-handlers-predicate301_0
+                  with-handlers-handler302_0))))
              (lambda ()
                (dynamic-wind
                 unsafe-start-atomic
@@ -20248,8 +20258,8 @@
 (define namespace-primitive-module-visit!
   (lambda (ns_0 name_0)
     (let ((mi_0
-           (let ((temp318_0 (1/make-resolved-module-path name_0)))
-             (namespace->module-instance.1 #f #f void ns_0 temp318_0 0))))
+           (let ((temp321_0 (1/make-resolved-module-path name_0)))
+             (namespace->module-instance.1 #f #f void ns_0 temp321_0 0))))
       (run-module-instance!.1 #f #f #t #t 1 hash2610 null #f #f mi_0 ns_0))))
 (define namespace-clear-shifted-requires!
   (lambda (ns_0 mod-name_0)
@@ -20986,7 +20996,7 @@
                   (lambda (s_0) (error "bad syntax:" s_0)))))
             (lambda (t_0) v_0))))))))
 (define 1/make-set!-transformer
-  (let ((finish941
+  (let ((finish944
          (make-struct-type-install-properties
           '(set!-transformer)
           1
@@ -21008,11 +21018,11 @@
             #f
             '(1 . 0)
             'make-struct-type
-            (finish941 'proc)
-            (finish941 'arity)
+            (finish944 'proc)
+            (finish944 'arity)
             #f
             |#%system-inspector|)))
-      (let ((effect942 (finish941 struct:set!-transformer_0)))
+      (let ((effect945 (finish944 struct:set!-transformer_0)))
         (let ((set!-transformer1_0
                (|#%name|
                 set!-transformer
@@ -74390,50 +74400,62 @@
                               ns_0
                               name_0
                               phase_0)))
-                        (begin
-                          (if m-ns_0
-                            (void)
-                            (begin
-                              (namespace->module/complain
-                               'module->namespace
-                               ns_0
-                               name_0)
+                        (let ((raise-not-instantiated_0
+                               (|#%name|
+                                raise-not-instantiated
+                                (lambda ()
+                                  (raise-arguments-error
+                                   'module->namespace
+                                   "module not instantiated in the current namespace"
+                                   "name"
+                                   name_0)))))
+                          (begin
+                            (if m-ns_0
+                              (void)
+                              (begin
+                                (namespace->module/complain
+                                 'module->namespace
+                                 ns_0
+                                 name_0)
+                                (raise-not-instantiated_0)))
+                            (if (let ((app_0 (current-code-inspector)))
+                                  (inspector-superior?
+                                   app_0
+                                   (namespace-inspector m-ns_0)))
+                              (void)
                               (raise-arguments-error
                                'module->namespace
-                               "module not instantiated in the current namespace"
-                               "name"
-                               name_0)))
-                          (if (let ((app_0 (current-code-inspector)))
-                                (inspector-superior?
-                                 app_0
-                                 (namespace-inspector m-ns_0)))
-                            (void)
-                            (raise-arguments-error
-                             'module->namespace
-                             "current code inspector cannot access namespace of module"
-                             "module name"
-                             name_0))
-                          (if (namespace-get-root-expand-ctx m-ns_0)
-                            (void)
-                            (let ((root-ctx_0
-                                   (let ((temp66_0 (namespace-mpi m-ns_0)))
-                                     (make-root-expand-context.1
-                                      #f
-                                      null
-                                      unsafe-undefined
-                                      unsafe-undefined
-                                      temp66_0))))
-                              (set-box!
-                               (namespace-root-expand-ctx m-ns_0)
-                               root-ctx_0)))
-                          (let ((temp59_0 (namespace-mpi m-ns_0)))
-                            (namespace-module-make-available!.1
-                             #f
-                             unsafe-undefined
-                             ns_0
-                             temp59_0
-                             phase_0))
-                          m-ns_0)))))))))))
+                               "current code inspector cannot access namespace of module"
+                               "module name"
+                               name_0))
+                            (if (namespace-get-root-expand-ctx m-ns_0)
+                              (void)
+                              (begin
+                                (if (namespace-module-instantiated?
+                                     ns_0
+                                     name_0
+                                     phase_0)
+                                  (void)
+                                  (raise-not-instantiated_0))
+                                (let ((root-ctx_0
+                                       (let ((temp66_0 (namespace-mpi m-ns_0)))
+                                         (make-root-expand-context.1
+                                          #f
+                                          null
+                                          unsafe-undefined
+                                          unsafe-undefined
+                                          temp66_0))))
+                                  (set-box!
+                                   (namespace-root-expand-ctx m-ns_0)
+                                   root-ctx_0))))
+                            (let ((temp59_0 (namespace-mpi m-ns_0)))
+                              (namespace-module-make-available!.1
+                               #f
+                               unsafe-undefined
+                               ns_0
+                               temp59_0
+                               phase_0))
+                            m-ns_0))))))))))))
     (|#%name|
      module->namespace
      (case-lambda

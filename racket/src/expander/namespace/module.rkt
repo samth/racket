@@ -25,6 +25,7 @@
 
          namespace->module-instance
          namespace->module-namespace
+         namespace-module-instantiated?
          namespace-copy-shifted-requires!
          namespace-install-module-namespace!
          namespace-record-module-instance-attached!
@@ -427,6 +428,11 @@
                                          #:check-available-at-phase-level check-available-at-phase-level
                                          #:unavailable-callback unavailable-callback))
   (and mi (module-instance-namespace mi)))
+
+(define (namespace-module-instantiated? ns name 0-phase)
+  (define mi (namespace->module-instance ns name 0-phase))
+  (and mi
+       (eq? 'started (small-hash-ref (module-instance-phase-level-to-state mi) 0 #f))))
 
 (define (namespace-record-module-instance-attached! ns mod-name phase)
   (define mi (namespace->module-instance ns mod-name phase))

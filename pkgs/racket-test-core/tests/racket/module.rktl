@@ -4921,4 +4921,23 @@ case of module-leve bindings; it doesn't cover local bindings.
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; ----------------------------------------
+;; Check that `module->namespace` rejects a module that is available
+;; but not instantiated
+
+(let ()
+  (define (check make-available)
+    (parameterize ([current-namespace (make-base-namespace)])
+      (eval '(module available-only racket/base (define x 7)))
+      (make-available)
+      (err/rt-test (module->namespace ''available-only)
+                   exn:fail:contract?
+                   #rx"module not instantiated in the current namespace")
+      (namespace-require ''available-only)
+      (test 7 eval 'x (module->namespace ''available-only))))
+  (check void)
+  (check (lambda () (compile '(require 'available-only))))
+  (check (lambda () (expand '(require 'available-only))))
+  (check (lambda () (dynamic-require ''available-only (void)))))
+
 (report-errs)

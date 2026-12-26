@@ -3569,4 +3569,12 @@
 
 ;; ----------------------------------------
 
+;; A rename transformer exported by `all-defined` refers to its target
+(module all-defined-rename-transformer '#%kernel
+  (#%require (for-syntax '#%kernel))
+  (define-values (x) 5)
+  (define-syntaxes (m) (make-rename-transformer (quote-syntax x)))
+  (#%provide (all-defined)))
+(test 5 dynamic-require ''all-defined-rename-transformer 'm)
+
 (report-errs)

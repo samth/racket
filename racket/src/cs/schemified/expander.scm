@@ -90413,24 +90413,30 @@
                                                       #f
                                                       id_0
                                                       phase_0)))
-                                                (let ((temp149_0
-                                                       (add-prefix_0
-                                                        (syntax-e$1 id_0))))
-                                                  (let ((temp156_0
+                                                (let ((as-transformer?_0
+                                                       (if (same-binding?
+                                                            b_0
+                                                            immed-b_0)
                                                          (required-as-transformer?
-                                                          i_0)))
-                                                    (let ((temp149_1
-                                                           temp149_0))
-                                                      (add-provide!.1
-                                                       protected?_0
-                                                       temp156_0
-                                                       rp_0
-                                                       temp149_1
-                                                       phase+space_0
-                                                       b_0
-                                                       immed-b_0
-                                                       id_0
-                                                       orig-s_0)))))))))))
+                                                          i_0)
+                                                         (binding-for-transformer?
+                                                          b_0
+                                                          id_0
+                                                          phase_0
+                                                          ns_0))))
+                                                  (let ((temp149_0
+                                                         (add-prefix_0
+                                                          (syntax-e$1 id_0))))
+                                                    (add-provide!.1
+                                                     protected?_0
+                                                     as-transformer?_0
+                                                     rp_0
+                                                     temp149_0
+                                                     phase+space_0
+                                                     b_0
+                                                     immed-b_0
+                                                     id_0
+                                                     orig-s_0))))))))))
                                   (for-loop_0 rest_0))))
                             (values))))))
                      (for-loop_0 requireds_0))

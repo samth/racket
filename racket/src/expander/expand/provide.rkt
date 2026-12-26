@@ -301,9 +301,13 @@
                        (hash-set! found except-id #t))))
       (define b (resolve+shift/extra-inspector id phase ns))
       (define immed-b (resolve+shift id phase #:immediate? #t))
+      (define as-transformer? (if (same-binding? b immed-b)
+                                  (required-as-transformer? i)
+                                  ;; `id` is a rename transformer, and `b` is its target
+                                  (binding-for-transformer? b id phase ns)))
       (add-provide! rp (add-prefix (syntax-e id)) phase+space b immed-b id orig-s 
                     #:as-protected? protected?
-                    #:as-transformer? (required-as-transformer? i))))
+                    #:as-transformer? as-transformer?)))
   
   ;; Check that all exclusions matched something to exclude:
   (unless (= (hash-count found) (length except-ids))

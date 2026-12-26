@@ -20015,19 +20015,21 @@
                     (port-lock-slow this-id_0))
                   (memory-order-acquire))
                 (begin0
-                  (begin
-                    (if (commit-input-port-progress-sema this-id_0)
-                      (void)
-                      (let ((b_0 (core-port-buffer this-id_0)))
-                        (if (direct-bstr b_0)
-                          (let ((i_0 (direct-pos b_0)))
-                            (begin
-                              (set-bytes-input-port-pos! this-id_0 i_0)
-                              (set-core-port-offset! this-id_0 i_0)
-                              (set-direct-bstr! b_0 #f)
-                              (set-direct-pos! b_0 (direct-end b_0))))
-                          (void))))
-                    (temp4.1 this-id_0))
+                  (if (core-port-closed? this-id_0)
+                    always-evt
+                    (begin
+                      (if (commit-input-port-progress-sema this-id_0)
+                        (void)
+                        (let ((b_0 (core-port-buffer this-id_0)))
+                          (if (direct-bstr b_0)
+                            (let ((i_0 (direct-pos b_0)))
+                              (begin
+                                (set-bytes-input-port-pos! this-id_0 i_0)
+                                (set-core-port-offset! this-id_0 i_0)
+                                (set-direct-bstr! b_0 #f)
+                                (set-direct-pos! b_0 (direct-end b_0))))
+                            (void))))
+                      (temp4.1 this-id_0)))
                   (begin
                     (memory-order-release)
                     (if (unsafe-struct*-cas! this-id_0 2 #t #f)

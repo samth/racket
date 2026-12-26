@@ -118,16 +118,19 @@
   [get-progress-evt
    (lambda ()
      (with-lock this
-      (unless progress-sema
-        ;; set port to slow mode:
-        (define b buffer)
-        (when (direct-bstr b)
-          (define i (direct-pos b))
-          (set! pos i)
-          (set! offset i)
-          (set-direct-bstr! b #f)
-          (set-direct-pos! b (direct-end b))))
-       (make-progress-evt)))]
+      (cond
+        [(core-port-closed? this) always-evt]
+        [else
+         (unless progress-sema
+           ;; set port to slow mode:
+           (define b buffer)
+           (when (direct-bstr b)
+             (define i (direct-pos b))
+             (set! pos i)
+             (set! offset i)
+             (set-direct-bstr! b #f)
+             (set-direct-pos! b (direct-end b))))
+         (make-progress-evt)])))]
 
   ;; with lock held, and in atomic mode since we get progress-evt
   [commit

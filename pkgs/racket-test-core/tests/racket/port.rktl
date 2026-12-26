@@ -96,6 +96,11 @@
   (test #t evt? (sync/timeout 0 (port-progress-evt i)))
   (test 0 peek-bytes-avail! (make-bytes 10) 0 (port-progress-evt i) i))
 
+(let ()
+  (define i (open-input-bytes #"a"))
+  (close-input-port i)
+  (test #t evt? (sync/timeout 0 (port-progress-evt i))))
+
 (test #f pipe-port? (open-input-string ""))
 (test #f pipe-port? (open-output-string))
 

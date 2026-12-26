@@ -473,7 +473,8 @@
     (cond
      [try-order?
       (for-each (lambda (p) (|#%app| proc (car p) (cdr p)))
-                (try-sort-keys (hash-map ht cons)))]
+                (try-sort-keys (hash-map ht cons)))
+      (void)]
      [(intmap? ht) (intmap-for-each ht proc)]
      [(mutable-hash? ht)
       (mutable-hash-map ht proc #f)]

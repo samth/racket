@@ -977,6 +977,8 @@
   (test (void) hash-for-each (hasheq 'one 1) (proc void))
   (test (void) hash-for-each (hasheqv 'one 1) (proc void))
   (test (void) hash-for-each (hashalw 'one 1) (proc void))
+  (test (void) hash-for-each (hash 'one 1) (proc list) #t)
+  (test (void) hash-for-each (make-hash '((one . 1))) (proc list) #t)
 
   (test (hash 'one 2) hash-map/copy (hash 'one 1) (proc (lambda (k v) (values k (add1 v)))))
   (test (hasheq 'one 2) hash-map/copy (hasheq 'one 1) (proc (lambda (k v) (values k (add1 v)))))

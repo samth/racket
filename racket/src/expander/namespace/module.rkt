@@ -246,7 +246,9 @@
                         (not (eq? m prior-m))
                         (namespace->module-instance ns mod-name (namespace-phase ns))))
   (when (and prior-m (not (eq? m prior-m)))
-    (check-redeclaration-ok prior-m prior-mi mod-name))
+    (check-redeclaration-ok prior-m prior-mi mod-name)
+    ;; Discard any cached resolutions of the old declaration's requires:
+    (namespace-clear-shifted-requires! ns mod-name))
   (if with-submodules?
       (hash-set! (module-registry-declarations (namespace-module-registry ns)) mod-name m)
       (small-hash-set! (namespace-submodule-declarations ns) mod-name m))
@@ -274,7 +276,6 @@
     (hash-set! at-phase mod-name (make-module-instance m-ns m #f))
 
     (set-module-instance-shifted-requires! prior-mi #f)
-    (namespace-clear-shifted-requires! ns mod-name)
 
     (when visit?
       (namespace-module-visit! ns (namespace-mpi m-ns) phase))

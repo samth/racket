@@ -18736,7 +18736,11 @@
                 #f)))
          (begin
            (if (if prior-m_0 (not (eq? m62_0 prior-m_0)) #f)
-             (check-redeclaration-ok prior-m_0 prior-mi_0 mod-name63_0)
+             (begin
+               (check-redeclaration-ok prior-m_0 prior-mi_0 mod-name63_0)
+               (hash-remove!
+                (namespace-module-instance-shifted-requires ns61_0)
+                mod-name63_0))
              (void))
            (if with-submodules?59_0
              (hash-set!
@@ -18789,9 +18793,6 @@
                            (set-module-instance-shifted-requires!
                             prior-mi_0
                             #f)
-                           (hash-remove!
-                            (namespace-module-instance-shifted-requires ns61_0)
-                            mod-name63_0)
                            (if visit?_0
                              (let ((temp186_0 (namespace-mpi m-ns_0)))
                                (namespace-module-visit!.1

@@ -4921,4 +4921,16 @@ case of module-leve bindings; it doesn't cover local bindings.
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; Redeclaring a module that is required, but not yet instantiated,
+;; uses the new declaration's requires
+(let ([o (open-output-bytes)])
+  (parameterize ([current-namespace (make-base-namespace)]
+                 [current-output-port o])
+    (eval '(module redeclare-x '#%kernel (display "x")))
+    (eval '(module redeclare-c '#%kernel (display "c")))
+    (eval '(module redeclare-a '#%kernel (#%require 'redeclare-c)))
+    (eval '(module redeclare-c '#%kernel (#%require 'redeclare-x) (display "C")))
+    (eval '(#%require 'redeclare-c)))
+  (test #"xC" get-output-bytes o))
+
 (report-errs)

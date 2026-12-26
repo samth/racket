@@ -4920,5 +4920,16 @@ case of module-leve bindings; it doesn't cover local bindings.
 (err/rt-test ((dynamic-require ''#%kernel 'namespace-module-registry) 0))
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Check `expand` in `#%provide` when compiling
+
+(let ([mk (lambda (form) `(module m '#%kernel (#%provide (expand ,form))))])
+  (parameterize ([current-namespace (make-base-namespace)])
+    (for* ([form (in-list '((car) (quote 5) (lambda (x) x) (define-values (y) 1)))]
+           [go (in-list (list expand compile eval))])
+      (err/rt-test (go (mk form)) exn:fail:syntax? #rx"expansion was not a `begin' sequence"))
+    (eval (mk '(begin car)))
+    (test car dynamic-require ''m 'car)))
+
+;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (report-errs)

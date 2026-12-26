@@ -187,7 +187,9 @@
                                                             ;; Discarding definition-context scopes is ok,
                                                             ;; because the scopes won't be captured by
                                                             ;; any `quote-syntax`:
-                                                            [def-ctx-scopes #f])))
+                                                            [def-ctx-scopes #f]
+                                                            ;; Always get syntax back, even when compiling:
+                                                            [to-parsed? #f])))
            (unless (and (pair? (syntax-e exp-spec))
                         (identifier? (car (syntax-e exp-spec)))
                         (eq? 'begin (core-form-sym exp-spec at-phase)))

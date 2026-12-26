@@ -89898,8 +89898,7 @@
                                                                                                  the-struct_0)
                                                                                                 (root-expand-context/inner-lift-key
                                                                                                  the-struct_0)
-                                                                                                (expand-context/inner-to-parsed?
-                                                                                                 the-struct_0)
+                                                                                                #f
                                                                                                 (expand-context/inner-phase
                                                                                                  the-struct_0)
                                                                                                 (expand-context/inner-namespace
@@ -90144,13 +90143,13 @@
                      (binding-for-transformer? b_0 spec_0 at-phase_0 ns_0)))
                 (let ((immed-b_0
                        (resolve+shift.1 #f #f null #t #f spec_0 at-phase_0)))
-                  (let ((temp138_0 (intern-phase+space at-phase_0 at-space_0)))
+                  (let ((temp139_0 (intern-phase+space at-phase_0 at-space_0)))
                     (add-provide!.1
                      protected?_0
                      as-transformer?_0
                      rp_0
                      sym_0
-                     temp138_0
+                     temp139_0
                      b_0
                      immed-b_0
                      spec_0
@@ -90413,19 +90412,19 @@
                                                       #f
                                                       id_0
                                                       phase_0)))
-                                                (let ((temp149_0
+                                                (let ((temp150_0
                                                        (add-prefix_0
                                                         (syntax-e$1 id_0))))
-                                                  (let ((temp156_0
+                                                  (let ((temp157_0
                                                          (required-as-transformer?
                                                           i_0)))
-                                                    (let ((temp149_1
-                                                           temp149_0))
+                                                    (let ((temp150_1
+                                                           temp150_0))
                                                       (add-provide!.1
                                                        protected?_0
-                                                       temp156_0
+                                                       temp157_0
                                                        rp_0
-                                                       temp149_1
+                                                       temp150_1
                                                        phase+space_0
                                                        b_0
                                                        immed-b_0

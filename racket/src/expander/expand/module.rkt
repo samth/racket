@@ -850,14 +850,14 @@
     (cond
      [(null? bodys)
       (cond
-       [(and tail? (not (zero? phase)))
-        null]
        [tail?
-        ;; Were at the very end of the module; if there are any lifted-to-end
-        ;; declarations, keep going
+        ;; Were at the very end of the module or a `begin-for-syntax`; if
+        ;; there are any lifted-to-end declarations, keep going
         (define bodys
           (append
-           (get-and-clear-end-lifts! (expand-context-to-module-lifts partial-body-ctx))
+           (if (zero? phase)
+               (get-and-clear-end-lifts! (expand-context-to-module-lifts partial-body-ctx))
+               null)
            (get-and-clear-provide-lifts! (expand-context-to-module-lifts partial-body-ctx))))
         (cond
           [(null? bodys) null]

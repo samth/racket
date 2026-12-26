@@ -1671,6 +1671,17 @@
 (test '(dr d0 dp) map (lambda (id) (and id (syntax-e id)))
       (dynamic-require ''uses-portals-at-two-phases 'results))
 
+;; A provide lifted within `begin-for-syntax` is kept
+(module lift-provide-for-syntax racket/base
+  (require (for-syntax racket/base (for-syntax racket/base)))
+  (begin-for-syntax
+    (define-syntax (lp stx) (syntax-local-lift-provide #'zz) #'(void))
+    (define zz 1)
+    (lp)))
+(test '((1 (zz ()))) (lambda ()
+                       (define-values (vars stxs) (module->exports ''lift-provide-for-syntax))
+                       vars))
+
 ;; ----------------------------------------
 ;; Check module lifting in a top-level context
 

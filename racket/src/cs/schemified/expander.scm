@@ -94109,43 +94109,42 @@
            loop
            (lambda (tail?_0 bodys_0)
              (if (null? bodys_0)
-               (if (if tail?_0 (not (zero? phase48_0)) #f)
-                 null
-                 (if tail?_0
-                   (let ((bodys_1
-                          (let ((app_0
+               (if tail?_0
+                 (let ((bodys_1
+                        (let ((app_0
+                               (if (zero? phase48_0)
                                  (let ((to-module-lifts_0
                                         (expand-context/inner-to-module-lifts
                                          (root-expand-context/outer-inner
                                           ctx49_0))))
                                    (box-clear!
                                     (to-module-lift-context-ends
-                                     to-module-lifts_0)))))
-                            (append
-                             app_0
-                             (let ((to-module-lifts_0
-                                    (expand-context/inner-to-module-lifts
-                                     (root-expand-context/outer-inner
-                                      ctx49_0))))
-                               (box-clear!
-                                (to-module-lift-context-provides
-                                 to-module-lifts_0)))))))
-                     (if (null? bodys_1)
-                       null
-                       (let ((added-bodys_0
-                              (add-post-expansion-scope bodys_1 ctx49_0)))
-                         (begin
-                           (let ((obs_0
-                                  (expand-context/inner-observer
+                                     to-module-lifts_0)))
+                                 null)))
+                          (append
+                           app_0
+                           (let ((to-module-lifts_0
+                                  (expand-context/inner-to-module-lifts
                                    (root-expand-context/outer-inner ctx49_0))))
-                             (if obs_0
-                               (call-expand-observe
-                                obs_0
-                                'module-end-lifts
-                                added-bodys_0)
-                               (void)))
-                           (loop_0 #t added-bodys_0)))))
-                   null))
+                             (box-clear!
+                              (to-module-lift-context-provides
+                               to-module-lifts_0)))))))
+                   (if (null? bodys_1)
+                     null
+                     (let ((added-bodys_0
+                            (add-post-expansion-scope bodys_1 ctx49_0)))
+                       (begin
+                         (let ((obs_0
+                                (expand-context/inner-observer
+                                 (root-expand-context/outer-inner ctx49_0))))
+                           (if obs_0
+                             (call-expand-observe
+                              obs_0
+                              'module-end-lifts
+                              added-bodys_0)
+                             (void)))
+                         (loop_0 #t added-bodys_0)))))
+                 null)
                (let ((rest-bodys_0 (cdr bodys_0)))
                  (begin
                    (let ((obs_0

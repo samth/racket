@@ -176,6 +176,8 @@
 
 (define empty-props-table (make-eq-hashtable))
 
+;; Skips symbol keys, such as 'field-info and 'prefab-key+count, which
+;; are not properties and are specific to `from-rtd`
 (define (stuct-property-copy! to-table from-rtd)
   (let ([props (racket-rtd-props from-rtd)])
     (cond
@@ -184,14 +186,14 @@
          (let loop ([i 0])
            (unless (fx= i (#%vector-length vec))
              (let ([p (#%vector-ref vec i)])
-               (unless (or (eq? (car p) 'field-info)
+               (unless (or (symbol? (car p))
                            (eq-hashtable-contains? to-table (car p)))
                  (eq-hashtable-set! to-table (car p) (cdr p)))
                (loop (fx+ i 1))))))]
       [else
        (let loop ([props (property-list (record-type-uid from-rtd))])
          (unless (null? props)
-           (unless (or (eq? (car props) 'field-info)
+           (unless (or (symbol? (car props))
                        (eq-hashtable-contains? to-table (car props)))
              (eq-hashtable-set! to-table (car props) (cadr props)))
            (loop (cddr props))))])))

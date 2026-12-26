@@ -1025,6 +1025,16 @@
 (test #f prefab-struct-key "apple")
 (test #f prefab-struct-key 10)
 
+;; A non-prefab subtype of a prefab is not a prefab
+(let ()
+  (struct q (a) #:prefab)
+  (struct p q (b))
+  (define v (p 1 2))
+  (test 'q prefab-struct-key (q 1))
+  (test #f prefab-struct-key v)
+  (test #t eq? v (syntax-e (datum->syntax #f v)))
+  (err/rt-test (make-struct-type 'r struct:p 1 0 #f null 'prefab)))
+
 (let ()
   (define-struct t (a b) #:prefab)
   (define-struct t2 (a b))

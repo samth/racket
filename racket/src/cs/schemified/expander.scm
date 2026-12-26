@@ -39176,7 +39176,11 @@
                         (hash-set!
                          (header-define-and-import-syms header12_0)
                          sym_0
-                         (if defined?10_0 'defined 'required))
+                         (if defined?10_0
+                           'defined
+                           (if (eq? top-level-module-path-index mpi13_0)
+                             'top-level
+                             'required)))
                         sym_0)))))
              (begin
                (if (if extra-inspector16_0 (not prev-var-sym_0) #f)

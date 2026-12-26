@@ -243,7 +243,11 @@
           (set-header-require-vars-in-order! header
                                              (cons key
                                                    (header-require-vars-in-order header)))
-          (hash-set! (header-define-and-import-syms header) sym (if defined? 'defined 'required))
+          (hash-set! (header-define-and-import-syms header) sym
+                     (cond
+                       [defined? 'defined]
+                       [(top-level-module-path-index? mpi) 'top-level] ; maybe not defined, yet
+                       [else 'required]))
           sym)))
   (when (and extra-inspector
              ;; Only track extra inspectors if all references have an inspector;

@@ -514,6 +514,12 @@
 (test '(('check-module-path-index-inside-and-outside #f) (#f #f))
       (dynamic-require ''check-module-path-index-inside-and-outside 'get))
 
+;; A reference to an undefined top-level variable is not dropped
+;; from a compiled `begin`
+(parameterize ([current-namespace (make-base-namespace)])
+  (err/rt-test (eval (compile '(begin undefined-variable-in-begin 5)))
+               exn:fail:contract:variable?))
+
 ;; ----------------------------------------
 
 (report-errs)

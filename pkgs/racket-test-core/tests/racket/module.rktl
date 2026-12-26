@@ -4921,4 +4921,25 @@ case of module-leve bindings; it doesn't cover local bindings.
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; ----------------------------------------
+;; Check that a variable reference to an import refers to the exporting
+;; module, even when the import's value is known and used directly
+
+(module exports-known-constants '#%kernel
+  (define-values (a) 1)
+  (define-values (f) (lambda (x) x))
+  (define-values (struct:s make-s s? s-ref s-set!) (make-struct-type 's #f 1 0))
+  (#%provide a f struct:s))
+
+(module refers-to-known-constants '#%kernel
+  (#%require 'exports-known-constants)
+  (define-values (results)
+    (list a (variable-reference->module-source (#%variable-reference a))
+          (f 2) (variable-reference->module-source (#%variable-reference f))
+          (struct-type? struct:s) (variable-reference->module-source (#%variable-reference struct:s))))
+  (#%provide results))
+
+(test '(1 exports-known-constants 2 exports-known-constants #t exports-known-constants)
+      dynamic-require ''refers-to-known-constants 'results)
+
 (report-errs)

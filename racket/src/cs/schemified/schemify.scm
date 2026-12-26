@@ -5759,6 +5759,16 @@
             (|#%app| inc-index!_0)
             (|#%app| add-group!_0 grp_0)
             grp_0))))))
+(define add-variable-import!
+  (lambda (im_0)
+    (let ((grp_0 (import-grp im_0)))
+      (let ((id_0 (deterministic-gensym (import-ext-id im_0))))
+        (begin
+          (set-import-group-imports!
+           grp_0
+           (let ((app_0 (import1.1 grp_0 id_0 #f (import-ext-id im_0))))
+             (cons app_0 (import-group-imports grp_0))))
+          id_0)))))
 (define finish_2670
   (make-struct-type-install-properties
    '(export)
@@ -31769,22 +31779,25 @@
                                                                                                                                  (let ((fold-var_2
                                                                                                                                         (cons
                                                                                                                                          (if im-ready?_0
-                                                                                                                                           (let ((k_0
-                                                                                                                                                  (import-group-lookup
-                                                                                                                                                   grp_0
-                                                                                                                                                   (import-ext-id
-                                                                                                                                                    im_0))))
-                                                                                                                                             (if (known-constant?
-                                                                                                                                                  k_0)
-                                                                                                                                               (if (known-procedure?
+                                                                                                                                           (if (import-int-id
+                                                                                                                                                im_0)
+                                                                                                                                             (let ((k_0
+                                                                                                                                                    (import-group-lookup
+                                                                                                                                                     grp_0
+                                                                                                                                                     (import-ext-id
+                                                                                                                                                      im_0))))
+                                                                                                                                               (if (known-constant?
                                                                                                                                                     k_0)
-                                                                                                                                                 'proc
-                                                                                                                                                 (if (known-struct-type?
+                                                                                                                                                 (if (known-procedure?
                                                                                                                                                       k_0)
-                                                                                                                                                   (known-struct-type-field-count
-                                                                                                                                                    k_0)
-                                                                                                                                                   #t))
-                                                                                                                                               #f))
+                                                                                                                                                   'proc
+                                                                                                                                                   (if (known-struct-type?
+                                                                                                                                                        k_0)
+                                                                                                                                                     (known-struct-type-field-count
+                                                                                                                                                      k_0)
+                                                                                                                                                     #t))
+                                                                                                                                                 #f))
+                                                                                                                                             #f)
                                                                                                                                            #f)
                                                                                                                                          fold-var_1)))
                                                                                                                                    (values
@@ -37925,8 +37938,13 @@
                                                                                                                      u_0
                                                                                                                      #f)))
                                                                                                                (if im_0
-                                                                                                                 (import-id
-                                                                                                                  im_0)
+                                                                                                                 (if (known-constant?
+                                                                                                                      (import-lookup
+                                                                                                                       im_0))
+                                                                                                                   (add-variable-import!
+                                                                                                                    im_0)
+                                                                                                                   (import-id
+                                                                                                                    im_0))
                                                                                                                  #f))))))
                                                                                                     (if v_3
                                                                                                       (list

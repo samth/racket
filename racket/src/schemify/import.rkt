@@ -11,9 +11,14 @@
 
          hash-ref-either
          
-         make-add-import!)
+         make-add-import!
+         add-variable-import!)
 
-(struct import (grp id int-id ext-id) #:authentic)
+(struct import (grp
+                id
+                int-id   ; #f => always imported as a `variable`, even if the value is known
+                ext-id)
+  #:authentic)
 (struct import-group (index
                       key
                       [knowns/proc #:mutable]  ; starts as a procedure to get table
@@ -106,3 +111,11 @@
         (inc-index!)
         (add-group! grp)
         grp)))
+
+;; Import the variable itself, separate from an import of its value
+(define (add-variable-import! im)
+  (define grp (import-grp im))
+  (define id (deterministic-gensym (import-ext-id im)))
+  (set-import-group-imports! grp (cons (import grp id #f (import-ext-id im))
+                                       (import-group-imports grp)))
+  id)

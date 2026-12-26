@@ -201,6 +201,7 @@
           (define im-ready? (import-group-lookup-ready? grp))
           (for/list ([im (in-list (import-group-imports grp))])
             (and im-ready?
+                 (import-int-id im)
                  (let ([k (import-group-lookup grp (import-ext-id im))])
                    (and (known-constant? k)
                         (cond
@@ -884,7 +885,11 @@
                                         (hash-ref extra-variables u #f))])
                             (and ex (export-id ex)))
                           (let ([im (hash-ref imports u #f)])
-                            (and im (import-id im)))))
+                            (and im
+                                 (if (known-constant? (import-lookup im))
+                                     ;; `(import-id im)` is the value, not a `variable`
+                                     (add-variable-import! im)
+                                     (import-id im))))))
             (if v
                 `(make-instance-variable-reference 
                   instance-variable-reference

@@ -1957,6 +1957,15 @@
 (test-values '(1 2) (lambda () (ormap (lambda (x) (values 1 2)) '(1))))
 (test-values '(1 2) (lambda () (andmap (lambda (x) (values 1 2)) '(1))))
 
+;; The `#%kernel` variant also returns the last result
+(let ([k:andmap (dynamic-require ''#%kernel 'andmap)])
+  (test #t k:andmap add1 null)
+  (test #f k:andmap positive? '(1 -2 3))
+  (test 4 k:andmap add1 '(1 2 3))
+  (test 7 k:andmap + '(1 2) '(4 5))
+  (test 15 k:andmap + '(1 2) '(4 5) '(7 8))
+  (test-values '(1 2) (lambda () (k:andmap (lambda (x) (values 1 2)) '(1)))))
+
 (test -3 call-with-current-continuation
       (lambda (exit)
         (for-each (lambda (x) (if (negative? x) (exit x) (void)))

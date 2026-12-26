@@ -72,7 +72,11 @@
               (combine (apply f (car l1) (map car ls))
                        (loop r1 r)))))])))
 
+;; Returns the result for the last element, instead of continuing to `base`
+(define-syntax-rule (and/last e (loop r0 r ...))
+  (if (null? r0) e (and e (loop r0 r ...))))
+
 (define-list-proc |#%map| map '() cons) 
 (define-list-proc |#%for-each| for-each (void) begin)
-(define-list-proc |#%andmap| andmap #t and)
+(define-list-proc |#%andmap| andmap #t and/last)
 (define-list-proc |#%ormap| ormap #f or)

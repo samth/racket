@@ -397,6 +397,8 @@
 (test '(#"apple") memq #"apple" '(#"apple")) ; literals are interned
 (test #f memq (list->string (string->list "apple")) '("apple"))
 (test #f memq (list->bytes (bytes->list #"apple")) '(#"apple"))
+(err/rt-test (list->bytes '(500 1)) exn:fail:contract? #rx"list->bytes:.*listof byte[?]")
+(err/rt-test (list->bytes '(1 500)) exn:fail:contract? #rx"list->bytes:.*listof byte[?]")
 (test #f memv (list->string (string->list "apple")) '("apple"))
 (test #f memw (list->string (string->list "apple")) '("apple"))
 (test '("apple") memw (string->immutable-string (list->string (string->list "apple"))) '("apple"))

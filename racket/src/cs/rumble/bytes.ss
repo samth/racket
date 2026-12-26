@@ -43,7 +43,7 @@
 
 (define/who (list->bytes lst)
   (check who
-         :test (and (list? lst) (for-each byte? lst))
+         :test (and (list? lst) (andmap byte? lst))
          :contract "(listof byte?)"
          lst)
   (u8-list->bytevector lst))

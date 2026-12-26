@@ -99,6 +99,15 @@
 (test #f pipe-port? (open-input-string ""))
 (test #f pipe-port? (open-output-string))
 
+
+;; Closing a pipe's input port wakes a thread that is waiting on it:
+(let ()
+  (define-values (i o) (make-pipe))
+  (define t (thread (lambda () (sync i))))
+  (sync/timeout 0.1 t)
+  (close-input-port i)
+  (test t sync/timeout 5 t))
+
 ;; Pipes wrapped by structures with `prop:input-port` and `prop:output-port`
 (let ()
   (struct wrapped-in (p) #:property prop:input-port 0)

@@ -12455,7 +12455,12 @@
               (let ((or-part_0 (not (pipe-data-output-ref o_0))))
                 (if or-part_0
                   or-part_0
-                  (begin (temp3.1$2 o_0) (not (fx= 0 (temp4.1$1 o_0)))))))))
+                  (let ((or-part_1 (not (pipe-data-input-ref o_0))))
+                    (if or-part_1
+                      or-part_1
+                      (begin
+                        (temp3.1$2 o_0)
+                        (not (fx= 0 (temp4.1$1 o_0)))))))))))
          (core-input-port-methods-byte-ready-non-atomic?.1
           commit-input-port-vtable.1)
          (|#%name|

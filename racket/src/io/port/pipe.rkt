@@ -279,6 +279,7 @@
    (lambda (work-done!)
      (with-object pipe-data d
        (or (not output-ref)
+           (not input-ref) ; closed, so ready for an error
            (begin
              (sync-both)
              (not (fx= 0 (content-length)))))))]

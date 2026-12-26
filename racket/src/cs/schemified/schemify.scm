@@ -42851,349 +42851,368 @@
                             (let ((let-form_1 let-form_0))
                               (values let-form_1 ids_0 rhss_0 body_0)))))
                        (lambda (let-form_1 ids_0 rhss_0 body_0)
-                         (let ((rec?_0
-                                (if (let ((tmp_0 (unwrap let-form_1)))
-                                      (if (if (eq? tmp_0 'letrec)
-                                            #t
-                                            (eq? tmp_0 'letrec*))
+                         (let ((rhs-scope?_0
+                                (let ((tmp_0 (unwrap let-form_1)))
+                                  (if (if (eq? tmp_0 'letrec)
                                         #t
-                                        #f))
-                                  (convert-mode-box-mutables?_0 convert-mode_0)
-                                  #f)))
-                           (let ((rhs-convert-mode_0
-                                  (convert-mode-non-tail_0 convert-mode_0)))
-                             (let ((rhs-env_0
-                                    (if rec?_0
-                                      (add-args/unbox_0
-                                       env_0
-                                       ids_0
-                                       mutables_0
-                                       (lambda (var_0) #t)
-                                       convert-mode_0)
-                                      env_0)))
-                               (let ((free_1 hash2610))
-                                 (let ((free_2 free_1))
-                                   (call-with-values
-                                    (lambda ()
-                                      (letrec*
-                                       ((for-loop_0
-                                         (|#%name|
-                                          for-loop
-                                          (lambda (rev-new-rhss_0
-                                                   free_3
-                                                   lifts_1
-                                                   lst_0
-                                                   lst_1)
-                                            (if (if (pair? lst_0)
-                                                  (pair? lst_1)
-                                                  #f)
-                                              (let ((id_0 (unsafe-car lst_0)))
-                                                (let ((rest_0
-                                                       (unsafe-cdr lst_0)))
-                                                  (let ((rhs_0
-                                                         (unsafe-car lst_1)))
-                                                    (let ((rest_1
-                                                           (unsafe-cdr lst_1)))
-                                                      (let ((self-env_0
-                                                             (if rec?_0
-                                                               (add-self_0
-                                                                rhs-env_0
-                                                                mutables_0
-                                                                id_0)
-                                                               rhs-env_0)))
-                                                        (call-with-values
-                                                         (lambda ()
-                                                           (call-with-values
-                                                            (lambda ()
-                                                              (call-with-values
-                                                               (lambda ()
-                                                                 (jitify-expr_0
-                                                                  rhs_0
-                                                                  self-env_0
+                                        (eq? tmp_0 'letrec*))
+                                    #t
+                                    #f))))
+                           (let ((rec?_0
+                                  (if rhs-scope?_0
+                                    (convert-mode-box-mutables?_0
+                                     convert-mode_0)
+                                    #f)))
+                             (let ((rhs-convert-mode_0
+                                    (convert-mode-non-tail_0 convert-mode_0)))
+                               (let ((rhs-env_0
+                                      (if rec?_0
+                                        (add-args/unbox_0
+                                         env_0
+                                         ids_0
+                                         mutables_0
+                                         (lambda (var_0) #t)
+                                         convert-mode_0)
+                                        env_0)))
+                                 (let ((free_1 hash2610))
+                                   (let ((free_2 free_1))
+                                     (call-with-values
+                                      (lambda ()
+                                        (letrec*
+                                         ((for-loop_0
+                                           (|#%name|
+                                            for-loop
+                                            (lambda (rev-new-rhss_0
+                                                     free_3
+                                                     lifts_1
+                                                     lst_0
+                                                     lst_1)
+                                              (if (if (pair? lst_0)
+                                                    (pair? lst_1)
+                                                    #f)
+                                                (let ((id_0
+                                                       (unsafe-car lst_0)))
+                                                  (let ((rest_0
+                                                         (unsafe-cdr lst_0)))
+                                                    (let ((rhs_0
+                                                           (unsafe-car lst_1)))
+                                                      (let ((rest_1
+                                                             (unsafe-cdr
+                                                              lst_1)))
+                                                        (let ((self-env_0
+                                                               (if rec?_0
+                                                                 (add-self_0
+                                                                  rhs-env_0
                                                                   mutables_0
-                                                                  free_3
-                                                                  lifts_1
-                                                                  rhs-convert-mode_0
-                                                                  id_0
-                                                                  in-name_0))
-                                                               (lambda (new-rhs_0
-                                                                        rhs-free_0
-                                                                        rhs-lifts_0)
-                                                                 (values
-                                                                  (cons
-                                                                   new-rhs_0
-                                                                   rev-new-rhss_0)
-                                                                  rhs-free_0
-                                                                  rhs-lifts_0))))
-                                                            (lambda (rev-new-rhss_1
-                                                                     free_4
-                                                                     lifts_2)
-                                                              (values
-                                                               rev-new-rhss_1
-                                                               free_4
-                                                               lifts_2))))
-                                                         (lambda (rev-new-rhss_1
-                                                                  free_4
-                                                                  lifts_2)
-                                                           (for-loop_0
-                                                            rev-new-rhss_1
-                                                            free_4
-                                                            lifts_2
-                                                            rest_0
-                                                            rest_1))))))))
-                                              (values
-                                               rev-new-rhss_0
-                                               free_3
-                                               lifts_1))))))
-                                       (for-loop_0
-                                        '()
-                                        free_2
-                                        lifts_0
-                                        ids_0
-                                        rhss_0)))
-                                    (lambda (rev-new-rhss_0
-                                             rhs-free_0
-                                             rhs-lifts_0)
-                                      (let ((local-env_0
-                                             (add-args/unbox_0
-                                              env_0
-                                              ids_0
+                                                                  id_0)
+                                                                 rhs-env_0)))
+                                                          (call-with-values
+                                                           (lambda ()
+                                                             (call-with-values
+                                                              (lambda ()
+                                                                (call-with-values
+                                                                 (lambda ()
+                                                                   (jitify-expr_0
+                                                                    rhs_0
+                                                                    self-env_0
+                                                                    mutables_0
+                                                                    free_3
+                                                                    lifts_1
+                                                                    rhs-convert-mode_0
+                                                                    id_0
+                                                                    in-name_0))
+                                                                 (lambda (new-rhs_0
+                                                                          rhs-free_0
+                                                                          rhs-lifts_0)
+                                                                   (values
+                                                                    (cons
+                                                                     new-rhs_0
+                                                                     rev-new-rhss_0)
+                                                                    rhs-free_0
+                                                                    rhs-lifts_0))))
+                                                              (lambda (rev-new-rhss_1
+                                                                       free_4
+                                                                       lifts_2)
+                                                                (values
+                                                                 rev-new-rhss_1
+                                                                 free_4
+                                                                 lifts_2))))
+                                                           (lambda (rev-new-rhss_1
+                                                                    free_4
+                                                                    lifts_2)
+                                                             (for-loop_0
+                                                              rev-new-rhss_1
+                                                              free_4
+                                                              lifts_2
+                                                              rest_0
+                                                              rest_1))))))))
+                                                (values
+                                                 rev-new-rhss_0
+                                                 free_3
+                                                 lifts_1))))))
+                                         (for-loop_0
+                                          '()
+                                          free_2
+                                          lifts_0
+                                          ids_0
+                                          rhss_0)))
+                                      (lambda (rev-new-rhss_0
+                                               rhs-free_0
+                                               rhs-lifts_0)
+                                        (let ((local-env_0
+                                               (add-args/unbox_0
+                                                env_0
+                                                ids_0
+                                                mutables_0
+                                                (lambda (var_0)
+                                                  (if rec?_0
+                                                    (hash-ref
+                                                     rhs-free_0
+                                                     var_0
+                                                     #f)
+                                                    #f))
+                                                convert-mode_0)))
+                                          (call-with-values
+                                           (lambda ()
+                                             (jitify-body_0
+                                              body_0
+                                              local-env_0
                                               mutables_0
-                                              (lambda (var_0)
-                                                (if rec?_0
-                                                  (hash-ref
-                                                   rhs-free_0
-                                                   var_0
-                                                   #f)
-                                                  #f))
-                                              convert-mode_0)))
-                                        (call-with-values
-                                         (lambda ()
-                                           (jitify-body_0
-                                            body_0
-                                            local-env_0
-                                            mutables_0
-                                            (union-free_0 free_0 rhs-free_0)
-                                            rhs-lifts_0
-                                            convert-mode_0
-                                            name_0
-                                            in-name_0))
-                                         (lambda (new-body_0
-                                                  new-free_0
-                                                  new-lifts_0)
-                                           (let ((new-v_0
-                                                  (if (not rec?_0)
-                                                    (list*
-                                                     let-form_1
-                                                     (1/reverse
-                                                      (let ((lst_0
-                                                             (1/reverse
-                                                              rev-new-rhss_0)))
-                                                        (letrec*
-                                                         ((for-loop_0
-                                                           (|#%name|
-                                                            for-loop
-                                                            (lambda (fold-var_0
-                                                                     lst_1
-                                                                     lst_2)
-                                                              (if (if (pair?
-                                                                       lst_1)
-                                                                    (pair?
-                                                                     lst_2)
-                                                                    #f)
-                                                                (let ((id_0
-                                                                       (unsafe-car
-                                                                        lst_1)))
-                                                                  (let ((rest_0
-                                                                         (unsafe-cdr
-                                                                          lst_1)))
-                                                                    (let ((new-rhs_0
-                                                                           (unsafe-car
-                                                                            lst_2)))
-                                                                      (let ((rest_1
-                                                                             (unsafe-cdr
-                                                                              lst_2)))
-                                                                        (let ((fold-var_1
-                                                                               (let ((fold-var_1
-                                                                                      (cons
-                                                                                       (list
-                                                                                        id_0
-                                                                                        (if (if (convert-mode-box-mutables?_0
-                                                                                                 convert-mode_0)
-                                                                                              (hash-ref
-                                                                                               mutables_0
-                                                                                               (unwrap
-                                                                                                id_0)
-                                                                                               #f)
-                                                                                              #f)
-                                                                                          (list
-                                                                                           'box
-                                                                                           new-rhs_0)
-                                                                                          new-rhs_0))
-                                                                                       fold-var_0)))
-                                                                                 (values
-                                                                                  fold-var_1))))
-                                                                          (for-loop_0
-                                                                           fold-var_1
-                                                                           rest_0
-                                                                           rest_1))))))
-                                                                fold-var_0)))))
-                                                         (for-loop_0
-                                                          null
-                                                          ids_0
-                                                          lst_0))))
-                                                     new-body_0)
-                                                    (let ((app_0
-                                                           (1/reverse
+                                              hash2610
+                                              rhs-lifts_0
+                                              convert-mode_0
+                                              name_0
+                                              in-name_0))
+                                           (lambda (new-body_0
+                                                    body-free_0
+                                                    new-lifts_0)
+                                             (let ((new-free_0
+                                                    (if rhs-scope?_0
+                                                      (remove-args_0
+                                                       (union-free_0
+                                                        rhs-free_0
+                                                        body-free_0)
+                                                       ids_0)
+                                                      (union-free_0
+                                                       rhs-free_0
+                                                       (remove-args_0
+                                                        body-free_0
+                                                        ids_0)))))
+                                               (let ((new-v_0
+                                                      (if (not rec?_0)
+                                                        (list*
+                                                         let-form_1
+                                                         (1/reverse
+                                                          (let ((lst_0
+                                                                 (1/reverse
+                                                                  rev-new-rhss_0)))
                                                             (letrec*
                                                              ((for-loop_0
                                                                (|#%name|
                                                                 for-loop
                                                                 (lambda (fold-var_0
-                                                                         lst_0)
-                                                                  (if (pair?
-                                                                       lst_0)
+                                                                         lst_1
+                                                                         lst_2)
+                                                                  (if (if (pair?
+                                                                           lst_1)
+                                                                        (pair?
+                                                                         lst_2)
+                                                                        #f)
                                                                     (let ((id_0
                                                                            (unsafe-car
-                                                                            lst_0)))
+                                                                            lst_1)))
                                                                       (let ((rest_0
                                                                              (unsafe-cdr
-                                                                              lst_0)))
-                                                                        (let ((fold-var_1
-                                                                               (if (hash-ref
-                                                                                    rhs-free_0
-                                                                                    (unwrap
-                                                                                     id_0)
-                                                                                    #f)
-                                                                                 (let ((fold-var_1
-                                                                                        (cons
-                                                                                         (list*
-                                                                                          id_0
-                                                                                          '((box
-                                                                                             unsafe-undefined)))
-                                                                                         fold-var_0)))
-                                                                                   (values
-                                                                                    fold-var_1))
-                                                                                 fold-var_0)))
-                                                                          (for-loop_0
-                                                                           fold-var_1
-                                                                           rest_0))))
+                                                                              lst_1)))
+                                                                        (let ((new-rhs_0
+                                                                               (unsafe-car
+                                                                                lst_2)))
+                                                                          (let ((rest_1
+                                                                                 (unsafe-cdr
+                                                                                  lst_2)))
+                                                                            (let ((fold-var_1
+                                                                                   (let ((fold-var_1
+                                                                                          (cons
+                                                                                           (list
+                                                                                            id_0
+                                                                                            (if (if (convert-mode-box-mutables?_0
+                                                                                                     convert-mode_0)
+                                                                                                  (hash-ref
+                                                                                                   mutables_0
+                                                                                                   (unwrap
+                                                                                                    id_0)
+                                                                                                   #f)
+                                                                                                  #f)
+                                                                                              (list
+                                                                                               'box
+                                                                                               new-rhs_0)
+                                                                                              new-rhs_0))
+                                                                                           fold-var_0)))
+                                                                                     (values
+                                                                                      fold-var_1))))
+                                                                              (for-loop_0
+                                                                               fold-var_1
+                                                                               rest_0
+                                                                               rest_1))))))
                                                                     fold-var_0)))))
                                                              (for-loop_0
                                                               null
-                                                              ids_0)))))
-                                                      (list
-                                                       'let
-                                                       app_0
-                                                       (let ((body_1
-                                                              (let ((body_1
-                                                                     (body->expr_0
-                                                                      new-body_0)))
-                                                                body_1)))
-                                                         (let ((lst_0
-                                                                (1/reverse
-                                                                 ids_0)))
-                                                           (letrec*
-                                                            ((for-loop_0
-                                                              (|#%name|
-                                                               for-loop
-                                                               (lambda (body_2
-                                                                        lst_1
-                                                                        lst_2)
-                                                                 (if (if (pair?
-                                                                          lst_1)
-                                                                       (pair?
-                                                                        lst_2)
-                                                                       #f)
-                                                                   (let ((id_0
-                                                                          (unsafe-car
-                                                                           lst_1)))
-                                                                     (let ((rest_0
-                                                                            (unsafe-cdr
-                                                                             lst_1)))
-                                                                       (let ((new-rhs_0
+                                                              ids_0
+                                                              lst_0))))
+                                                         new-body_0)
+                                                        (let ((app_0
+                                                               (1/reverse
+                                                                (letrec*
+                                                                 ((for-loop_0
+                                                                   (|#%name|
+                                                                    for-loop
+                                                                    (lambda (fold-var_0
+                                                                             lst_0)
+                                                                      (if (pair?
+                                                                           lst_0)
+                                                                        (let ((id_0
+                                                                               (unsafe-car
+                                                                                lst_0)))
+                                                                          (let ((rest_0
+                                                                                 (unsafe-cdr
+                                                                                  lst_0)))
+                                                                            (let ((fold-var_1
+                                                                                   (if (hash-ref
+                                                                                        rhs-free_0
+                                                                                        (unwrap
+                                                                                         id_0)
+                                                                                        #f)
+                                                                                     (let ((fold-var_1
+                                                                                            (cons
+                                                                                             (list*
+                                                                                              id_0
+                                                                                              '((box
+                                                                                                 unsafe-undefined)))
+                                                                                             fold-var_0)))
+                                                                                       (values
+                                                                                        fold-var_1))
+                                                                                     fold-var_0)))
+                                                                              (for-loop_0
+                                                                               fold-var_1
+                                                                               rest_0))))
+                                                                        fold-var_0)))))
+                                                                 (for-loop_0
+                                                                  null
+                                                                  ids_0)))))
+                                                          (list
+                                                           'let
+                                                           app_0
+                                                           (let ((body_1
+                                                                  (let ((body_1
+                                                                         (body->expr_0
+                                                                          new-body_0)))
+                                                                    body_1)))
+                                                             (let ((lst_0
+                                                                    (1/reverse
+                                                                     ids_0)))
+                                                               (letrec*
+                                                                ((for-loop_0
+                                                                  (|#%name|
+                                                                   for-loop
+                                                                   (lambda (body_2
+                                                                            lst_1
+                                                                            lst_2)
+                                                                     (if (if (pair?
+                                                                              lst_1)
+                                                                           (pair?
+                                                                            lst_2)
+                                                                           #f)
+                                                                       (let ((id_0
                                                                               (unsafe-car
-                                                                               lst_2)))
-                                                                         (let ((rest_1
+                                                                               lst_1)))
+                                                                         (let ((rest_0
                                                                                 (unsafe-cdr
-                                                                                 lst_2)))
-                                                                           (let ((body_3
-                                                                                  (let ((body_3
-                                                                                         (if (hash-ref
-                                                                                              rhs-free_0
-                                                                                              (unwrap
-                                                                                               id_0)
-                                                                                              #f)
-                                                                                           (let ((e_0
-                                                                                                  (list
-                                                                                                   'set-box*!
-                                                                                                   id_0
-                                                                                                   new-rhs_0)))
-                                                                                             (let ((hd_0
-                                                                                                    (let ((p_2
-                                                                                                           (unwrap
-                                                                                                            body_2)))
-                                                                                                      (if (pair?
-                                                                                                           p_2)
-                                                                                                        (unwrap
-                                                                                                         (car
-                                                                                                          p_2))
-                                                                                                        #f))))
-                                                                                               (if (if (eq?
-                                                                                                        'begin
-                                                                                                        hd_0)
-                                                                                                     #t
-                                                                                                     #f)
-                                                                                                 (let ((es_0
-                                                                                                        (let ((d_1
-                                                                                                               (cdr
-                                                                                                                (unwrap
-                                                                                                                 body_2))))
-                                                                                                          d_1)))
-                                                                                                   (list*
-                                                                                                    'begin
-                                                                                                    e_0
-                                                                                                    es_0))
-                                                                                                 (list
-                                                                                                  'begin
-                                                                                                  e_0
-                                                                                                  body_2))))
-                                                                                           (list
-                                                                                            'let
-                                                                                            (list
+                                                                                 lst_1)))
+                                                                           (let ((new-rhs_0
+                                                                                  (unsafe-car
+                                                                                   lst_2)))
+                                                                             (let ((rest_1
+                                                                                    (unsafe-cdr
+                                                                                     lst_2)))
+                                                                               (let ((body_3
+                                                                                      (let ((body_3
                                                                                              (if (hash-ref
-                                                                                                  mutables_0
+                                                                                                  rhs-free_0
                                                                                                   (unwrap
                                                                                                    id_0)
                                                                                                   #f)
+                                                                                               (let ((e_0
+                                                                                                      (list
+                                                                                                       'set-box*!
+                                                                                                       id_0
+                                                                                                       new-rhs_0)))
+                                                                                                 (let ((hd_0
+                                                                                                        (let ((p_2
+                                                                                                               (unwrap
+                                                                                                                body_2)))
+                                                                                                          (if (pair?
+                                                                                                               p_2)
+                                                                                                            (unwrap
+                                                                                                             (car
+                                                                                                              p_2))
+                                                                                                            #f))))
+                                                                                                   (if (if (eq?
+                                                                                                            'begin
+                                                                                                            hd_0)
+                                                                                                         #t
+                                                                                                         #f)
+                                                                                                     (let ((es_0
+                                                                                                            (let ((d_1
+                                                                                                                   (cdr
+                                                                                                                    (unwrap
+                                                                                                                     body_2))))
+                                                                                                              d_1)))
+                                                                                                       (list*
+                                                                                                        'begin
+                                                                                                        e_0
+                                                                                                        es_0))
+                                                                                                     (list
+                                                                                                      'begin
+                                                                                                      e_0
+                                                                                                      body_2))))
                                                                                                (list
-                                                                                                id_0
+                                                                                                'let
                                                                                                 (list
-                                                                                                 'box
-                                                                                                 new-rhs_0))
-                                                                                               (list
-                                                                                                id_0
-                                                                                                new-rhs_0)))
-                                                                                            body_2))))
-                                                                                    (values
-                                                                                     body_3))))
-                                                                             (for-loop_0
-                                                                              body_3
-                                                                              rest_0
-                                                                              rest_1))))))
-                                                                   body_2)))))
-                                                            (for-loop_0
-                                                             body_1
-                                                             lst_0
-                                                             rev-new-rhss_0)))))))))
-                                             (let ((app_0
-                                                    (reannotate v_1 new-v_0)))
-                                               (values
-                                                app_0
-                                                (remove-args_0
-                                                 new-free_0
-                                                 ids_0)
-                                                new-lifts_0))))))))))))))))))))
+                                                                                                 (if (hash-ref
+                                                                                                      mutables_0
+                                                                                                      (unwrap
+                                                                                                       id_0)
+                                                                                                      #f)
+                                                                                                   (list
+                                                                                                    id_0
+                                                                                                    (list
+                                                                                                     'box
+                                                                                                     new-rhs_0))
+                                                                                                   (list
+                                                                                                    id_0
+                                                                                                    new-rhs_0)))
+                                                                                                body_2))))
+                                                                                        (values
+                                                                                         body_3))))
+                                                                                 (for-loop_0
+                                                                                  body_3
+                                                                                  rest_0
+                                                                                  rest_1))))))
+                                                                       body_2)))))
+                                                                (for-loop_0
+                                                                 body_1
+                                                                 lst_0
+                                                                 rev-new-rhss_0)))))))))
+                                                 (let ((app_0
+                                                        (reannotate
+                                                         v_1
+                                                         new-v_0)))
+                                                   (values
+                                                    app_0
+                                                    (union-free_0
+                                                     free_0
+                                                     new-free_0)
+                                                    new-lifts_0))))))))))))))))))))))
             (error 'match "failed ~e" v_1)))))
       (mutable-box-bindings_0
        (|#%name|

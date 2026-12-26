@@ -8105,4 +8105,18 @@
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; ----------------------------------------
+;; Check capture of a `letrec-values` variable by a closure in `values`
+;; when the enclosing form is large enough to be interpreted
+
+(let ([big-eval (lambda (e)
+                  (parameterize ([current-namespace (make-base-namespace)])
+                    (eval `(let ([w (random 1)])
+                             (list ,@(for/list ([i 10000]) i))
+                             ,e))))])
+  (test 5 big-eval '(let () (define-values (y x) (values (lambda () x) 5)) (y)))
+  (test '(0 5) big-eval '(let () (define-values (y x) (values (lambda () (list w x)) 5)) (y)))
+  (test 6 big-eval '(let () (define-values (y x) (values (lambda () x) 5)) (set! x 6) (y)))
+  (test '(0 5) big-eval '(let-values ([(y w) (values (lambda () w) 5)]) (list (y) w))))
+
 (report-errs)

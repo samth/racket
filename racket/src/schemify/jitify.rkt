@@ -442,10 +442,12 @@
   (define (jitify-let v env mutables free lifts convert-mode name in-name)
     (match v
       [`(,let-form ([,ids ,rhss] ...) . ,body)
+       (define rhs-scope?
+         (case (unwrap let-form)
+           [(letrec letrec*) #t] ; note that schemify has taken care of checking for undefined
+           [else #f]))
        (define rec?
-         (and (case (unwrap let-form)
-                [(letrec letrec*) #t] ; note that schemify has taken care of checking for undefined
-                [else #f])
+         (and rhs-scope?
               ;; Use simpler `let` code if we're not responsible for boxing:
               (convert-mode-box-mutables? convert-mode)))
        (define rhs-convert-mode (convert-mode-non-tail convert-mode))
@@ -468,8 +470,14 @@
          (add-args/unbox env ids mutables
                          (lambda (var) (and rec? (hash-ref rhs-free var #f)))
                          convert-mode))
-       (define-values (new-body new-free new-lifts)
-         (jitify-body body local-env mutables (union-free free rhs-free) rhs-lifts convert-mode name in-name))
+       (define-values (new-body body-free new-lifts)
+         (jitify-body body local-env mutables #hasheq() rhs-lifts convert-mode name in-name))
+       ;; For `let`, an `id` that is free in a right-hand side refers to
+       ;; an enclosing binding, as in the expansion of `letrec-values`
+       (define new-free
+         (if rhs-scope?
+             (remove-args (union-free rhs-free body-free) ids)
+             (union-free rhs-free (remove-args body-free ids))))
        (define new-v
          (cond
            [(not rec?)
@@ -502,7 +510,7 @@
                                [else `[,id ,new-rhs]]))
                         ,body)])))]))
        (values (reannotate v new-v)
-               (remove-args new-free ids)
+               (union-free free new-free)
                new-lifts)]))
 
   (define (mutable-box-bindings args mutables convert-mode body)

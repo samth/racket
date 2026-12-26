@@ -4453,6 +4453,21 @@ case of module-leve bindings; it doesn't cover local bindings.
   (namespace-require '(for-meta 0 'n 'n)))
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; A variable that is provided both protected and unprotected is
+;; accessible through the unprotected name, independent of names
+(for ([p+q (in-list '((p q) (q p) (aa bb) (b a) (foo bar) (x1 x2) (zz k)))])
+  (parameterize ([current-namespace (make-base-namespace)])
+    (eval `(module m '#%kernel
+             (define-values (v) 1)
+             (#%provide (protect (rename v ,(car p+q))) (rename v ,(cadr p+q)))))
+    (parameterize ([current-code-inspector (make-inspector)])
+      (test 1 (lambda ()
+                (eval `(module n '#%kernel
+                         (#%require 'm)
+                         (#%provide x)
+                         (define-values (x) ,(cadr p+q))))
+                (dynamic-require ''n 'x))))))
+
 ;; Regression test for access of a protected variable that originates from `#%core`
 ;; but is inlined across an intermediate module
 

@@ -1004,9 +1004,12 @@
       (define phase-access
         (for/fold ([phase-access (hash-ref access phase #hasheq())])
                   ([(sym binding/p) (in-hash at-phase+space)])
+          (define var-sym (module-binding-sym (provided-as-binding binding/p)))
+          ;; Unprotected wins when a variable is provided under multiple names:
           (hash-set phase-access
-                    (module-binding-sym (provided-as-binding binding/p))
-                    (if (provided-as-protected? binding/p)
+                    var-sym
+                    (if (and (provided-as-protected? binding/p)
+                             (not (eq? 'provided (hash-ref phase-access var-sym #f))))
                         'protected
                         'provided))))
       (hash-set access phase phase-access)))

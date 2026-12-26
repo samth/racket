@@ -20716,15 +20716,23 @@
                                                                        binding/p_0)
                                                                 (let ((phase-access_2
                                                                        (let ((phase-access_2
-                                                                              (let ((app_0
+                                                                              (let ((var-sym_0
                                                                                      (module-binding-sym
                                                                                       (provided-as-binding
                                                                                        binding/p_0))))
                                                                                 (hash-set
                                                                                  phase-access_1
-                                                                                 app_0
-                                                                                 (if (provided-as-protected?
-                                                                                      binding/p_0)
+                                                                                 var-sym_0
+                                                                                 (if (if (provided-as-protected?
+                                                                                          binding/p_0)
+                                                                                       (not
+                                                                                        (eq?
+                                                                                         'provided
+                                                                                         (hash-ref
+                                                                                          phase-access_1
+                                                                                          var-sym_0
+                                                                                          #f)))
+                                                                                       #f)
                                                                                    'protected
                                                                                    'provided)))))
                                                                          (values
@@ -20986,7 +20994,7 @@
                   (lambda (s_0) (error "bad syntax:" s_0)))))
             (lambda (t_0) v_0))))))))
 (define 1/make-set!-transformer
-  (let ((finish941
+  (let ((finish940
          (make-struct-type-install-properties
           '(set!-transformer)
           1
@@ -21008,11 +21016,11 @@
             #f
             '(1 . 0)
             'make-struct-type
-            (finish941 'proc)
-            (finish941 'arity)
+            (finish940 'proc)
+            (finish940 'arity)
             #f
             |#%system-inspector|)))
-      (let ((effect942 (finish941 struct:set!-transformer_0)))
+      (let ((effect941 (finish940 struct:set!-transformer_0)))
         (let ((set!-transformer1_0
                (|#%name|
                 set!-transformer

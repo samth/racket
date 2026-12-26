@@ -22,6 +22,7 @@
          wrap-lifts-as-let
          wrap-lifts-as-begin
          get-lifts-as-lists
+         (struct-out lifted-bind)
          
          make-module-lift-context
          get-and-clear-module-lifts!

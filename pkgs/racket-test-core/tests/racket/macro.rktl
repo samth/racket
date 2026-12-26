@@ -1683,6 +1683,24 @@
 (do-lift-example-1)
 (test 10 dynamic-require ''lift-example-1 'x)
 
+;; module lifted from an expression that is not the whole form
+(define-syntax (do-lift-example-2 stx)
+  (syntax-local-lift-module
+   #'(module lift-example-2 racket/base
+       (provide x)
+       (define x 12)))
+  #'5)
+(test '(5) eval '(list (do-lift-example-2)))
+(test 12 dynamic-require ''lift-example-2 'x)
+(define-syntax (do-lift-example-3 stx)
+  (syntax-local-lift-module
+   #'(module lift-example-3 racket/base
+       (provide x)
+       (define x 13)))
+  #'6)
+(test 6 eval '(begin (define lift-example-3-v (do-lift-example-3)) lift-example-3-v))
+(test 13 dynamic-require ''lift-example-3 'x)
+
 (test '(begin
         (module lift-example-1 racket/base
           (provide x)

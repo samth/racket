@@ -61929,22 +61929,22 @@
       (append
        require-lifts58_0
        (1/reverse
-        (let ((lst_0 (get-lifts-as-lists lifts59_0)))
-          (letrec*
-           ((for-loop_0
-             (|#%name|
-              for-loop
-              (lambda (fold-var_0 lst_1)
-                (if (pair? lst_1)
-                  (let ((ids+syms+rhs_0 (unsafe-car lst_1)))
-                    (let ((rest_0 (unsafe-cdr lst_1)))
-                      (let ((fold-var_1
-                             (let ((fold-var_1
-                                    (cons
+        (letrec*
+         ((for-loop_0
+           (|#%name|
+            for-loop
+            (lambda (fold-var_0 lst_0)
+              (if (pair? lst_0)
+                (let ((lift_0 (unsafe-car lst_0)))
+                  (let ((rest_0 (unsafe-cdr lst_0)))
+                    (let ((fold-var_1
+                           (let ((fold-var_1
+                                  (cons
+                                   (if (lifted-bind? lift_0)
                                      (let ((exp-rhs_0
                                             (|#%app|
                                              adjust-form56_0
-                                             (caddr ids+syms+rhs_0))))
+                                             (lifted-bind-rhs lift_0))))
                                        (let ((just-rhs_0
                                               (if (lifted-parsed-begin?
                                                    exp-rhs_0)
@@ -61952,13 +61952,11 @@
                                                  exp-rhs_0)
                                                 exp-rhs_0)))
                                          (let ((dv_0
-                                                (let ((app_0
-                                                       (car ids+syms+rhs_0)))
-                                                  (parsed-define-values20.1
-                                                   rebuild-s61_0
-                                                   app_0
-                                                   (cadr ids+syms+rhs_0)
-                                                   just-rhs_0))))
+                                                (parsed-define-values20.1
+                                                 rebuild-s61_0
+                                                 (lifted-bind-ids lift_0)
+                                                 (lifted-bind-keys lift_0)
+                                                 just-rhs_0)))
                                            (if (lifted-parsed-begin? exp-rhs_0)
                                              (if (lifted-parsed-begin?
                                                   exp-rhs_0)
@@ -61971,11 +61969,12 @@
                                                 "lifted-parsed-begin?"
                                                 exp-rhs_0))
                                              dv_0))))
-                                     fold-var_0)))
-                               (values fold-var_1))))
-                        (for-loop_0 fold-var_1 rest_0))))
-                  fold-var_0)))))
-           (for-loop_0 null lst_0)))))
+                                     (|#%app| adjust-form56_0 lift_0))
+                                   fold-var_0)))
+                             (values fold-var_1))))
+                      (for-loop_0 fold-var_1 rest_0))))
+                fold-var_0)))))
+         (for-loop_0 null lifts59_0))))
       exp-s60_0))))
 (define replace-me
   (lambda (who_0) (lambda args_0 (error who_0 "this stub must be replaced"))))

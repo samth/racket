@@ -356,20 +356,25 @@
                                            #:adjust-form adjust-form)
   (lifted-parsed-begin (append
                         require-lifts
-                        (for/list ([ids+syms+rhs (in-list (get-lifts-as-lists lifts))])
-                          (define exp-rhs (adjust-form (caddr ids+syms+rhs)))
-                          (define just-rhs (if (lifted-parsed-begin? exp-rhs)
-                                               (lifted-parsed-begin-last exp-rhs)
-                                               exp-rhs))
-                          (define dv
-                            (parsed-define-values rebuild-s
-                                                  (car ids+syms+rhs)
-                                                  (cadr ids+syms+rhs)
-                                                  just-rhs))
-                          (if (lifted-parsed-begin? exp-rhs)
-                              (struct-copy lifted-parsed-begin exp-rhs
-                                           [last dv])
-                              dv)))
+                        (for/list ([lift (in-list lifts)])
+                          (cond
+                            [(lifted-bind? lift)
+                             (define exp-rhs (adjust-form (lifted-bind-rhs lift)))
+                             (define just-rhs (if (lifted-parsed-begin? exp-rhs)
+                                                  (lifted-parsed-begin-last exp-rhs)
+                                                  exp-rhs))
+                             (define dv
+                               (parsed-define-values rebuild-s
+                                                     (lifted-bind-ids lift)
+                                                     (lifted-bind-keys lift)
+                                                     just-rhs))
+                             (if (lifted-parsed-begin? exp-rhs)
+                                 (struct-copy lifted-parsed-begin exp-rhs
+                                              [last dv])
+                                 dv)]
+                            [else
+                             ;; a lifted module
+                             (adjust-form lift)])))
                        exp-s))
 
 (define (log-top-lift-begin-before ctx require-lifts lifts exp-s ns)

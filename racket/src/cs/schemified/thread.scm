@@ -14924,23 +14924,27 @@
           'nack-guard-evt
           "(procedure-arity-includes/c 1)"
           proc_0))
-       (poll-guard-evt10.1
-        (lambda (poll?_0)
-          (let ((s_0 (1/make-semaphore)))
-            (control-state-evt9.1
+       (let ((self_0 #f))
+         (begin
+           (set! self_0
              (poll-guard-evt10.1
-              (lambda (poll?_1)
-                (let ((v_0
-                       (|#%app|
-                        proc_0
-                        (1/wrap-evt (semaphore-peek-evt3.1 s_0) void))))
-                  (if (1/evt? v_0)
-                    v_0
-                    (1/wrap-evt the-always-evt (lambda () v_0))))))
-             values
-             void
-             (lambda () (1/semaphore-post s_0))
-             void))))))))
+              (lambda (poll?_0)
+                (let ((s_0 (1/make-semaphore)))
+                  (control-state-evt9.1
+                   (poll-guard-evt10.1
+                    (lambda (poll?_1)
+                      (let ((v_0
+                             (|#%app|
+                              proc_0
+                              (1/wrap-evt (semaphore-peek-evt3.1 s_0) void))))
+                        (if (1/evt? v_0)
+                          v_0
+                          (1/wrap-evt the-always-evt (lambda (a_0) self_0))))))
+                   values
+                   void
+                   (lambda () (1/semaphore-post s_0))
+                   void)))))
+           self_0))))))
 (define 1/semaphore-peek-evt
   (|#%name|
    semaphore-peek-evt

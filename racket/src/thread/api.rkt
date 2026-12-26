@@ -63,23 +63,26 @@
 
 (define/who (nack-guard-evt proc)
   (check who (procedure-arity-includes/c 1) proc)
-  (raw:poll-guard-evt
-   (lambda (poll?)
-     (define s (make-semaphore))
-     ;; Return control-state-evt to register
-     ;; the nack semaphore before exposing it to
-     ;; the `proc` callback:
-     (control-state-evt
-      (raw:poll-guard-evt
-       (lambda (poll?)
-         (define v (proc (wrap-evt (raw:semaphore-peek-evt s) void)))
-         (if (evt? v)
-             v
-             (wrap-evt always-evt (lambda () v)))))
-      values
-      void
-      (lambda () (semaphore-post s))
-      void))))
+  (define self #f)
+  (set! self
+    (raw:poll-guard-evt
+     (lambda (poll?)
+       (define s (make-semaphore))
+       ;; Return control-state-evt to register
+       ;; the nack semaphore before exposing it to
+       ;; the `proc` callback:
+       (control-state-evt
+        (raw:poll-guard-evt
+         (lambda (poll?)
+           (define v (proc (wrap-evt (raw:semaphore-peek-evt s) void)))
+           (if (evt? v)
+               v
+               (wrap-evt always-evt (lambda (a) self)))))
+        values
+        void
+        (lambda () (semaphore-post s))
+        void))))
+  self)
 
 (define/who (semaphore-peek-evt s)
   (check who semaphore? s)

@@ -392,6 +392,13 @@
 (err/rt-test (guard-evt 10))
 (err/rt-test (guard-evt (lambda (x) 10)))
 
+;; If a guard function returns a non-event, the synchronization
+;; result is the guard:
+(let ([g (nack-guard-evt (lambda (nack) 5))])
+  (test g sync g))
+(let ([g (guard-evt (lambda () 5))])
+  (test g sync g))
+
 (let ([s (make-semaphore 1)]
       [nack-try-wait? (lambda (n)
                         (unless (evt? n)

@@ -554,7 +554,7 @@
                                   ((poll-guard-evt-proc new-evt) just-poll?))))
              (set-syncer-evt! sr (if (evt? generated)
                                      generated
-                                     (wrap-evt always-evt (lambda (a) generated))))
+                                     (wrap-evt always-evt (lambda (a) new-evt))))
              (loop sr (add1 retries) polled-all-so-far? #f)])]
          [(and (never-evt? new-evt)
                (not (evt-impersonator? new-evt))

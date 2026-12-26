@@ -599,6 +599,12 @@
 (err/rt-test (poll-guard-evt 10))
 (err/rt-test (poll-guard-evt (lambda () 10)))
 
+;; If the function returns a non-event, the synchronization
+;; result is the guard:
+(let ([g (poll-guard-evt (lambda (poll?) 5))])
+  (test g sync g)
+  (test g sync/timeout 0 g))
+
 (let ([s (semaphore-peek-evt (make-semaphore 1))])
   (test s sync/timeout 0 (poll-guard-evt (lambda (poll?)
                                            (test #t values poll?)

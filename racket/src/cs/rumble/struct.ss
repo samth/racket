@@ -718,16 +718,16 @@
                (and (pair? d)
                     (record-type-descriptor? (cdr d))))))))
 
+;; For historical reasons, a position-based accessor or mutator is
+;; treated like one for the type's own field 0
 (define (struct-accessor-procedure-rtd+pos v)
   (if (position-based-accessor? v)
-      (cons (position-based-accessor-rtd v)
-            (position-based-accessor-offset v))
+      (cons (position-based-accessor-rtd v) 0)
       (wrapper-procedure-data v)))
 
 (define (struct-mutator-procedure-pos+rtd v)
   (if (position-based-mutator? v)
-      (cons (position-based-mutator-offset v)
-            (position-based-mutator-rtd v))
+      (cons 0 (position-based-mutator-rtd v))
       (wrapper-procedure-data v)))
 
 (define-syntax (|#%nongenerative-uid| stx)

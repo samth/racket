@@ -4265,5 +4265,34 @@
   (test (equal-hash-code a) equal-hash-code b))
 
 ;; ----------------------------------------
+;; A position-based accessor or mutator counts as one for the type's
+;; own field 0, with or without a supertype; BC instead uses the
+;; first field of the supertype, if any
+
+(for ([super-count (in-range (if (eq? 'racket (system-type 'vm)) 1 3))])
+  (define-values (struct:a make-a a? a-ref a-set!)
+    (make-struct-type 'a #f super-count 0 #f))
+  (define-values (struct:b make-b b? b-ref b-set!)
+    (make-struct-type 'b struct:a 2 0 #f))
+  (define (check chaperone)
+    (define log null)
+    (define ((record what) s v)
+      (set! log (cons what log))
+      v)
+    (define b (chaperone (apply make-b (append (for/list ([i super-count]) i) '(x y)))
+                         b-ref (record 'ref)
+                         b-set! (record 'set)))
+    (test 'y b-ref b 1)
+    (b-set! b 1 'y2)
+    (test '() values log)
+    (test 'x b-ref b 0)
+    (b-set! b 0 'x2)
+    (test '(set ref) values log)
+    (test 'x2 (make-struct-field-accessor b-ref 0) b)
+    (test '(ref set ref) values log))
+  (check chaperone-struct)
+  (check impersonate-struct))
+
+;; ----------------------------------------
 
 (report-errs)

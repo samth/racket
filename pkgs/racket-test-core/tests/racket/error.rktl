@@ -214,4 +214,11 @@
           (open-output-file f)))
   (delete-directory/files f))
 
+(let ([loc (srcloc 'here 1 1 1 1)]
+      [marks (current-continuation-marks)])
+  (for ([make (in-list (list exn:fail:read exn:fail:read:eof exn:fail:read:non-char))])
+    (test (list loc) exn:fail:read-srclocs (make "oops" marks (list loc)))
+    (for ([bad (in-list (list 5 '(5) (cons loc 5)))])
+      (err/rt-test (make "oops" marks bad) exn:fail:contract? #rx"listof srcloc[?]"))))
+
 (report-errs)

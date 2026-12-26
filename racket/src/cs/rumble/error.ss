@@ -142,7 +142,7 @@
                                                                    (values msg cm id)))
 (struct exn:fail:read exn:fail (srclocs) :guard (lambda (msg cm srclocs who)
                                                   (check who
-                                                         :test (and (list srclocs)
+                                                         :test (and (list? srclocs)
                                                                     (andmap srcloc? srclocs))
                                                          :contract "(listof srcloc?)"
                                                          srclocs)

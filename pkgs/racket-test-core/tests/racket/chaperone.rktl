@@ -3048,6 +3048,20 @@
                                             3.14))))
   (test 2.71 channel-get ch))
 
+;; An impersonator of a channel is not a chaperone
+(let* ([ch (make-channel)]
+       [i-ch (impersonate-channel ch (lambda (c) (values c add1)) (lambda (c v) (add1 v)))]
+       [c-i-ch (chaperone-channel i-ch (lambda (c) (values c values)) (lambda (c v) v))])
+  (test #t impersonator? i-ch)
+  (test #f chaperone? i-ch)
+  (test #t impersonator-of? i-ch ch)
+  (test #f chaperone-of? i-ch ch)
+  (test #t chaperone-of? c-i-ch i-ch)
+  (test #f chaperone-of? c-i-ch ch)
+  (test #t channel? c-i-ch)
+  (thread (lambda () (channel-put c-i-ch 1)))
+  (test 3 sync c-i-ch))
+
 (err/rt-test (chaperone-channel ch (lambda (c) (values c values)) (lambda (v) v)))
 (err/rt-test (chaperone-channel ch (lambda () (values 0 values)) (lambda (c v) v)))
 (err/rt-test (chaperone-channel ch (lambda () (values 0 values)) (lambda (c v) v)))

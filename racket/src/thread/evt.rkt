@@ -57,7 +57,9 @@
                                  [else
                                   (raise-argument-error who
                                                         "(or/c evt? (procedure-arity-includes/c 1) exact-nonnegative-integer?)"
-                                                        v)]))))
+                                                        v)]))
+                             '()
+                             #t)) ; allow `impersonate-struct`, which is used by `impersonate-channel`
 
 (struct selector-prop-evt-value (selector)
   #:authentic)

@@ -23,7 +23,7 @@
 
 (define (do-chaperone-evt who what chaperone? evt proc args check-evt)
   (check-impersonator-properties who args)
-  (apply chaperone-struct
+  (apply (if chaperone? chaperone-struct impersonate-struct)
          evt
          (cond
            [(primary-evt? evt) primary-evt-ref]

@@ -2126,7 +2126,9 @@
             (raise-argument-error
              'guard-for-prop:evt
              "(or/c evt? (procedure-arity-includes/c 1) exact-nonnegative-integer?)"
-             v_0))))))))
+             v_0))))))
+  '()
+  #t))
 (define finish_2832
   (make-struct-type-install-properties
    '(selector-prop-evt-value)
@@ -9514,7 +9516,7 @@
     (begin
       (check-impersonator-properties who_0 args_0)
       (apply
-       chaperone-struct
+       (if chaperone?_0 chaperone-struct impersonate-struct)
        evt_0
        (if (primary-evt? evt_0)
          primary-evt-ref

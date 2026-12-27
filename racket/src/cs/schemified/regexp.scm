@@ -7617,7 +7617,13 @@
                                                                               rx_0)))
                                                                        (let ((delta_0
                                                                               (-
-                                                                               start-offset_0
+                                                                               (if (string?
+                                                                                    in_0)
+                                                                                 (string-utf-8-length
+                                                                                  in_0
+                                                                                  0
+                                                                                  start-offset_0)
+                                                                                 start-offset_0)
                                                                                prefix-len_0)))
                                                                          (byte-positions->byte-positions.1
                                                                           delta_0

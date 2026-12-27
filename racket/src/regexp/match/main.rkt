@@ -346,7 +346,10 @@
           (cond
            [(or (not (string? in))
                 (rx:regexp-bytes? rx))
-            (define delta (- start-offset start-pos))
+            (define delta (- (if (string? in)
+                                 (string-utf-8-length in 0 start-offset)
+                                 start-offset)
+                             start-pos))
             (byte-positions->byte-positions ms-pos me-pos state #:delta delta)]
            [else
             ;; Some bytes may have been discarded in `lb-in`, and we

@@ -213,6 +213,11 @@
 
   #:override
   ;; with lock held
+  [close
+   (lambda ()
+     ;; so that further writes notice that the port is closed
+     (slow-mode!))]
+  ;; with lock held
   [write-out
    (lambda (src-bstr src-start src-end nonblock? enable-break? copy? no-escape?)
      (slow-mode!)

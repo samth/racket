@@ -233,6 +233,31 @@
     (err/rt-test (vector*-copy vec 0))
     (err/rt-test (vector*-copy vec 0 1))))
 
+(let ([vec (chaperone-vector #(1 2 3) (lambda (vec i v) v) (lambda (vec i v) v))])
+  (define-syntax-rule (check-error (op arg ...) ...)
+    (begin
+      (err/rt-test (op arg ...)
+                   exn:fail:contract?
+                   (string-append "^"
+                                  (regexp-quote (symbol->string 'op))
+                                  ": contract violation\n  expected: "
+                                  (regexp-quote "(and/c vector? (not/c impersonator?))")))
+      ...))
+  (for ([v (in-list (list vec 5))])
+    (check-error (vector*-length v)
+                 (vector*-ref v 0)
+                 (vector*-copy v)
+                 (vector*-copy v 0)
+                 (vector*-copy v 0 1)
+                 (vector*-append v)
+                 (vector*-append #() v)
+                 (vector*-append #() #() v)
+                 (vector*-append #() #() #() v)
+                 (vector*-set/copy v 0 1)
+                 (vector*-extend v 4)))
+  (err/rt-test (vector*-set/copy #(1) 1 'x) exn:fail:contract? #rx"^vector[*]-set/copy: index is out of range")
+  (err/rt-test (vector*-set/copy #() 0 'x) exn:fail:contract? #rx"^vector[*]-set/copy: index is out of range")
+  (err/rt-test (vector*-set/copy #(1) -1 'x) exn:fail:contract? #rx"^vector[*]-set/copy: .*exact-nonnegative-integer[?]"))
 (err/rt-test (vector*-copy #(4 5 6) 4) exn:fail:contract? #rx"[[]0, 3[]]")
 (err/rt-test (vector*-copy #(4 5 6) 1 4) exn:fail:contract? #rx"[[]0, 3[]]")
 

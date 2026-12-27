@@ -36219,10 +36219,7 @@
       (if (let ((or-part_0 (bytes? in_0)))
             (if or-part_0 or-part_0 (1/input-port? in_0)))
         (void)
-        (raise-argument-error
-         who_0
-         "(lambda (p) (or (bytes? p) (input-port? p)))"
-         in_0))
+        (raise-argument-error who_0 "(or/c bytes? input-port?)" in_0))
       (begin
         (if (exact-nonnegative-integer? start_0)
           (void)

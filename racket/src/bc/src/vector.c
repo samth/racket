@@ -903,7 +903,7 @@ scheme_checked_vector_star_ref (int argc, Scheme_Object *argv[])
 
   vec = argv[0];
   if (!SCHEME_VECTORP(vec))
-    scheme_wrong_contract("vector*-ref", "(and/c vector? (not impersonator?))", 0, argc, argv);
+    scheme_wrong_contract("vector*-ref", "(and/c vector? (not/c impersonator?))", 0, argc, argv);
 
   len = SCHEME_VEC_SIZE(vec);
 

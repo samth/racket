@@ -179,7 +179,7 @@
       (#%$app/no-inline bad-vector*-for-length vec)))
 
 (define (bad-vector*-for-length vec)
-  (raise-argument-error 'vector*-length "(and/c vector? (not impersonator?))" vec))
+  (raise-argument-error 'vector*-length "(and/c vector? (not/c impersonator?))" vec))
 
 (define (impersonate-vector-length vec)
   (if (and (impersonator? vec)
@@ -218,10 +218,10 @@
   (cond
    [set?
     (unless (#%mutable-vector? vec)
-      (raise-argument-error who "(and/c vector? (not immutable?) (not impersonator?))" vec))]
+      (raise-argument-error who "(and/c vector? (not/c immutable?) (not/c impersonator?))" vec))]
    [else
     (unless (#%vector? vec)
-      (raise-argument-error who "(and/c vector? (not impersonator?))" vec))])
+      (raise-argument-error who "(and/c vector? (not/c impersonator?))" vec))])
   (check who exact-nonnegative-integer? idx)
   (check-range who "vector" vec idx 'none (fx- (#%vector-length vec) 1)))
 
@@ -493,30 +493,51 @@
               (#%vector-set! dest (fx+ dest-start i) (vector-ref src (fx+ src-start i)))
               (loop i))))]))]))
 
+(define-syntax-rule (check-vector* who vec)
+  (check who #%vector? :contract "(and/c vector? (not/c impersonator?))" vec))
+
 (define/who vector*-append
   (case-lambda
-   [(vec) (#2%vector-append vec)]
-   [(vec1 vec2) (#2%vector-append vec1 vec2)]
-   [(vec1 vec2 vec3) (#2%vector-append vec1 vec2 vec3)]
-   [vecs (#%apply #2%vector-append vecs)]))
+   [(vec)
+    (check-vector* who vec)
+    (#%vector-append vec)]
+   [(vec1 vec2)
+    (check-vector* who vec1)
+    (check-vector* who vec2)
+    (#%vector-append vec1 vec2)]
+   [(vec1 vec2 vec3)
+    (check-vector* who vec1)
+    (check-vector* who vec2)
+    (check-vector* who vec3)
+    (#%vector-append vec1 vec2 vec3)]
+   [vecs
+    (for-each (lambda (vec) (check-vector* who vec)) vecs)
+    (#%apply #%vector-append vecs)]))
 
 (define/who vector*-copy
   (case-lambda
-   [(vec) (#2%vector-copy vec)]
+   [(vec)
+    (check-vector* who vec)
+    (#%vector-copy vec)]
    [(vec start)
-    (check who #%vector? vec)
+    (check-vector* who vec)
     (check who exact-nonnegative-integer? start)
     (check-range who "vector" vec start #f (#%vector-length vec))
     (#2%vector-copy vec start (fx- (#%vector-length vec) start))]
    [(vec start end)
-    (check who #%vector? vec)
+    (check-vector* who vec)
     (check who exact-nonnegative-integer? start)
     (check who exact-nonnegative-integer? end)
     (check-range who "vector" vec start end (#%vector-length vec))
     (#%vector-copy vec start (fx- end start))]))
 
 (define/who (vector*-set/copy vec idx val)
-  (#2%vector-set/copy vec idx val))
+  (check-vector* who vec)
+  (check who exact-nonnegative-integer? idx)
+  (let ([len (#%vector-length vec)])
+    (unless (< idx len)
+      (raise-range-error who "vector" "" idx vec 0 (fx- len 1))))
+  (#%vector-set/copy vec idx val))
 
 (define/who vector->values
   (case-lambda
@@ -548,7 +569,7 @@
    [(#%vector? vec)
     (#3%vector-fill! vec v)]
    [(vector? vec)
-    (check who mutable-vector? :contract "(and/c vector? (not immutable?))" vec)
+    (check who mutable-vector? :contract "(and/c vector? (not/c immutable?))" vec)
     (let ([len (vector-length vec)])
       (let loop ([i 0])
         (unless (= i len)
@@ -617,7 +638,7 @@
    [(v new-size)
     (vector*-extend v new-size 0)]
    [(v new-size fill)
-    (check who #%vector? :contract  "(and/c vector? (not impersonator?))" v)
+    (check-vector* who v)
     (check who exact-nonnegative-integer? new-size)
     (let ([old-size (#%vector-length v)])
       (unless (<= old-size new-size)

@@ -38,8 +38,8 @@
 (define (bad-box*-op who set? b)
   (raise-argument-error who
                         (if set?
-                            "(and/c box? (not immutable?) (not impersonator?))"
-                            "(and/c box? (not impersonator?))")
+                            "(and/c box? (not/c immutable?) (not/c impersonator?))"
+                            "(and/c box? (not/c impersonator?))")
                         b))
 
 (define (immutable-box? v)

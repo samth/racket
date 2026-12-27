@@ -2992,6 +2992,10 @@
 (test-sha-more sha224-bytes)
 (test-sha-more sha256-bytes)
 
+(err/rt-test (sha1-bytes 5) exn:fail:contract? #rx"^sha1-bytes: .*expected: [(]or/c bytes[?] input-port[?][)]")
+(err/rt-test (sha224-bytes 5) exn:fail:contract? #rx"^sha224-bytes: .*expected: [(]or/c bytes[?] input-port[?][)]")
+(err/rt-test (sha256-bytes 5) exn:fail:contract? #rx"^sha256-bytes: .*expected: [(]or/c bytes[?] input-port[?][)]")
+
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;; file-or-directory-identity

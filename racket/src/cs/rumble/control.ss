@@ -1619,10 +1619,12 @@
   [fields (immutable get)
           (immutable set)])
 
-(define make-continuation-mark-key
+(define/who make-continuation-mark-key
   (case-lambda
-   [() (make-continuation-mark-key (#%gensym))]
-   [(name) (create-continuation-mark-key name)]))
+   [() (create-continuation-mark-key (#%gensym))]
+   [(name)
+    (check who symbol? name)
+    (create-continuation-mark-key name)]))
 
 (define (continuation-mark-key? v)
   (or (authentic-continuation-mark-key? v)

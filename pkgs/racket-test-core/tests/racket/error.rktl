@@ -2,6 +2,8 @@
 
 (Section 'error)
 
+(err/rt-test (apply raise-range-error '()) exn:fail:contract:arity? #rx"^raise-range-error: ")
+
 (test #t parameter? current-error-message-adjuster)
 
 (test #f (current-error-message-adjuster) 'i-just-made-up-this-new-mode)

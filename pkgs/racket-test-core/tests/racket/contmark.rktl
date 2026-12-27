@@ -1178,6 +1178,8 @@
 ;; not duplicate a mark that is in tail position of the delimiting
 ;; prompt's thunk
 
+(err/rt-test (make-continuation-mark-key "k") exn:fail:contract? #rx"^make-continuation-mark-key: .*expected: symbol[?]")
+
 (let ()
   (define tag (make-continuation-prompt-tag 'outer))
   (define key (make-continuation-mark-key 'k))

@@ -417,7 +417,7 @@
 ;; this is the real `raise-range-error`:
 (define raise-range-error/user
   (|#%name|
-   raise-range-error/user
+   raise-range-error
    (case-lambda
     [(in-who
       type-description

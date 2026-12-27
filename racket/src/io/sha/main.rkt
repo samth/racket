@@ -36,7 +36,9 @@
        rktio_sha2_final))
 
 (define (sha who in start end p sz init update final)
-  (check who (lambda (p) (or (bytes? p) (input-port? p))) in)
+  (check who (lambda (p) (or (bytes? p) (input-port? p)))
+         #:contract "(or/c bytes? input-port?)"
+         in)
   (check who exact-nonnegative-integer? start)
   (when (bytes? in)
     (unless (<= 0 start (bytes-length in))

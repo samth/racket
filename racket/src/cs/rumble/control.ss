@@ -1035,26 +1035,30 @@
 (define-virtual-register current-mark-splice empty-mark-frame)
 
 (define (mark-frame-update a key val)
+  (mark-frame-update* a a key val))
+
+;; The `old-a` attachment is restored while interposing on `val`
+(define (mark-frame-update* a old-a key val)
   (cond
    [(not a) (if (impersonator? key)
-                (mark-frame-update (make-mark-frame '() #f) key val)
+                (mark-frame-update* (make-mark-frame '() #f) old-a key val)
                 (cons key val))]
    [(pair? a)
     (if (eq? key (car a))
         (cons key val)
-        (make-mark-frame (mark-table-add/replace* (pair->mark-table a) a key val)
+        (make-mark-frame (mark-table-add/replace* (pair->mark-table a) old-a key val)
                          #f))]
    [(eq? a 'empty)
     ;; The current frame is the mark-splice frame, so update
-    ;; `current-mark-splice`.
-    (current-mark-splice (mark-frame-update (current-mark-splice) key val))
+    ;; `current-mark-splice`, which keeps its old marks while interposing.
+    (current-mark-splice (mark-frame-update* (current-mark-splice) empty-mark-frame key val))
     'empty]
    [(mark-frame? a)
-    (make-mark-frame (mark-table-add/replace* (mark-frame-table a) a key val)
+    (make-mark-frame (mark-table-add/replace* (mark-frame-table a) old-a key val)
                      (mark-frame-end-uninterupted? a))]
    [else
     ;; assert: (elem+cache? a)
-    (mark-frame-update (elem+cache-elem a) key val)]))
+    (mark-frame-update* (elem+cache-elem a) old-a key val)]))
 
 (define (coerce-to-mark-frame a)
   (cond

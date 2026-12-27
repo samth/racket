@@ -1079,6 +1079,27 @@
   (err/rt-test (do-test bad-mark 5) exn:fail?)
   (err/rt-test (do-test bad-mark-2 5) exn:fail?))
 
+;; Make sure an interposition procedure sees existing marks once,
+;; including when the mark is set in the frame of a prompt
+(let ()
+  (define seen #f)
+  (define key (make-continuation-mark-key))
+  (define (see v)
+    (set! seen (continuation-mark-set->list (current-continuation-marks) key))
+    v)
+  (define imp-key (impersonate-continuation-mark-key (make-continuation-mark-key) see see))
+  (define (set-marks)
+    (with-continuation-mark key 1
+      (with-continuation-mark imp-key 2
+        'ok)))
+  (test '(ok) list (set-marks))
+  (test '(1) values seen)
+  (test '(ok) list (call-with-continuation-prompt set-marks))
+  (test '(1) values seen)
+  (test '(ok) values (with-continuation-mark key 0
+                       (list (call-with-continuation-prompt set-marks))))
+  (test '(1) values seen))
+
 ;; Make sure chaperoned keys are not collapsed, and make sure
 ;; parameters are in place for a chaperone invoked for a mark
 ;; that is in tail position with respect to `parameterize`

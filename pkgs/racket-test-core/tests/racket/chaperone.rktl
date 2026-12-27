@@ -2525,6 +2525,24 @@
      (test '("x" "x") values saw)
      (test #t 'new-x (and (member new-x saw) #t)))))
 
+;; Check that `#f` is allowed for equal-key-proc:
+(as-chaperone-or-impersonator
+ ([chaperone-hash impersonate-hash])
+ (define (mk ht)
+   (chaperone-hash ht
+                   (lambda (h k) (values k (lambda (h k v) v)))
+                   (lambda (h k v) (values k v))
+                   (lambda (h k) k)
+                   (lambda (h k) k)
+                   #f
+                   #f))
+ (define ht (mk (make-hash '((1 . 2)))))
+ (test 2 hash-ref ht 1)
+ (test 1 hash-ref-key ht 1)
+ (test (void) hash-set! ht 3 4)
+ (test (void) hash-remove! ht 1)
+ (test #t equal? ht (make-hash '((3 . 4)))))
+
 ;; Check that hash table stores given key while
 ;; coercing key for hashing and equality:
 (let ()

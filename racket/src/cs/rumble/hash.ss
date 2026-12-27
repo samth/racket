@@ -1116,10 +1116,10 @@
          [equal-key-given? (and (pair? args)
                                 (or (not (car args))
                                     (procedure? (car args))))]
-         [equal-key (if equal-key-given?
-                        (let ([equal-key (car args)])
-                          (check who (procedure-arity-includes/c 2) :or-false equal-key)
-                          equal-key)
+         [equal-key (or (and equal-key-given?
+                             (let ([equal-key (car args)])
+                               (check who (procedure-arity-includes/c 2) :or-false equal-key)
+                               equal-key))
                         (lambda (ht k) k))]
          [args (if equal-key-given? (cdr args) args)])
     (make-hash-chaperone (strip-impersonator ht)

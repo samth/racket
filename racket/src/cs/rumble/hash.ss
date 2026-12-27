@@ -287,11 +287,11 @@
          (intmap? (impersonator-val ht)))
     (or (impersonate-hash-clear ht #f)
         ;; fall back to iterated remove
-        (let loop ([ht ht])
-          (let ([i (hash-iterate-first ht)])
-            (if i
-                (loop (hash-remove ht (hash-iterate-key ht i)))
-                ht))))]
+        (let loop ([i (hash-iterate-first ht)] [new-ht ht])
+          (if i
+              (loop (hash-iterate-next ht i)
+                    (hash-remove new-ht (hash-iterate-key ht i)))
+              new-ht)))]
    [else (raise-argument-error 'hash-clear "(and/c hash? immutable?)" ht)]))
 
 (define/who (unsafe-hash-seal! ht)
@@ -1107,11 +1107,10 @@
   (let* ([clear-given? (and (pair? args)
                             (or (not (car args))
                                 (procedure? (car args))))]
-         [clear (if clear-given?
-                    (let ([clear (car args)])
-                      (check who (procedure-arity-includes/c 1) :or-false clear)
-                      clear)
-                    void)]
+         [clear (and clear-given?
+                     (let ([clear (car args)])
+                       (check who (procedure-arity-includes/c 1) :or-false clear)
+                       clear))]
          [args (if clear-given? (cdr args) args)]
          [equal-key-given? (and (pair? args)
                                 (or (not (car args))

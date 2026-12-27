@@ -2437,6 +2437,40 @@
      (test (void) hash-clear! ht)
      (test 0 hash-count ht))))
 
+;; Check that `hash-clear!` and `hash-clear` remove each key
+;; when clear-proc is `#f` or not supplied:
+(as-chaperone-or-impersonator
+ ([chaperone-hash impersonate-hash])
+ (define removed '())
+ (define (mk ht . args)
+   (apply chaperone-hash ht
+          (lambda (h k) (values k (lambda (h k v) v)))
+          (lambda (h k v) (values k v))
+          (lambda (h k) (set! removed (cons k removed)) k)
+          (lambda (h k) k)
+          args))
+ (define (check clear ht . args)
+   (set! removed '())
+   (define cht (apply mk ht args))
+   (define new-ht (clear cht))
+   (test 0 hash-count (if (void? new-ht) cht new-ht))
+   (test '(1 3) sort removed <))
+ (check hash-clear! (make-hash '((1 . 2) (3 . 4))))
+ (check hash-clear! (make-hash '((1 . 2) (3 . 4))) #f)
+ (unless (or (eq? chaperone-hash impersonate-hash)
+             (eq? 'racket (system-type 'vm)))
+   (check hash-clear (hash 1 2 3 4))
+   (check hash-clear (hash 1 2 3 4) #f)
+   ;; removing a chaperoned key from an `eq?`-based table has no effect
+   (test 1 hash-count
+         (hash-clear
+          (chaperone-hash (hasheq add1 1)
+                          (lambda (h k) (values k (lambda (h k v) v)))
+                          (lambda (h k v) (values k v))
+                          (lambda (h k) k)
+                          (lambda (h k)
+                            (chaperone-procedure k (lambda (x) x))))))))
+
 (as-chaperone-or-impersonator
  ([chaperone-hash impersonate-hash]
   [chaperone-procedure impersonate-procedure]

@@ -90,7 +90,9 @@
     (cond
       [(null? subs)
        (define elems (reverse accum))
-       (combine-build-elements elems unc-result?)]
+       (if (eq? convention 'unix)
+           (apply bytes-append elems)
+           (combine-build-elements elems unc-result?))]
       [else
        (define sub (car subs))
        (define bstr (as-bytes sub))

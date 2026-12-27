@@ -91,6 +91,11 @@
 (define make-directory/tf (lambda (x) ((make-/tf make-directory exn:fail:filesystem?) x)))
 (define copy-file/tf (lambda (x y) ((make-/tf copy-file exn:fail:filesystem?) x y)))
 
+;; A Unix path isn't adjusted to avoid the syntax of a Windows path
+(test (bytes->path #"//x/b" 'unix) build-path (bytes->path #"//x" 'unix) (bytes->path #"b" 'unix))
+(test (bytes->path #"\\\\x\\y/b" 'unix) build-path (bytes->path #"\\\\x\\y" 'unix) (bytes->path #"b" 'unix))
+(test (bytes->path #"\\\\?\\x/b" 'unix) build-path (bytes->path #"\\\\?\\x" 'unix) (bytes->path #"b" 'unix))
+
 (test #f relative-path? (current-directory))
 (test #t relative-path? "down")
 (test #t relative-path? (build-path 'up "down"))

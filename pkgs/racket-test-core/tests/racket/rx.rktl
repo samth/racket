@@ -2334,6 +2334,18 @@
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; offsets too large for a C `int`
 
+(let ()
+  (define (check-start match who in)
+    (err/rt-test (match #rx"a" in #f)
+                 exn:fail:contract?
+                 (regexp (string-append "^"
+                                        (regexp-quote (symbol->string who))
+                                        ": .*expected: exact-nonnegative-integer[?]"))))
+  (for ([in (in-list (list "abc" #"abc" (open-input-string "abc")))])
+    (check-start regexp-match 'regexp-match in)
+    (check-start regexp-match? 'regexp-match? in)
+    (check-start regexp-match-positions 'regexp-match-positions in))
+  (check-start regexp-match-peek 'regexp-match-peek (open-input-string "abc")))
 (err/rt-test (regexp-match-positions "b" #"abcd" (+ 1 (expt 2 32))) exn:fail:contract? #rx"out of range")
 (err/rt-test (regexp-match "abc" #"abcd" (expt 2 31)) exn:fail:contract? #rx"out of range")
 (err/rt-test (regexp-match "abc" #"abcd" 0 (expt 2 32)) exn:fail:contract? #rx"out of range")

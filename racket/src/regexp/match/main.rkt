@@ -106,8 +106,8 @@
 ;; position in bytes --- so, a "pos" is normalized to UTF-8 bytes in
 ;; the case of a string.
 
-(define (drive-regexp-match who orig-rx orig-in orig-start-offset orig-end-offset out prefix
-                            #:search-offset [search-offset orig-start-offset]
+(define (drive-regexp-match who orig-rx orig-in start-offset orig-end-offset out prefix
+                            #:search-offset [search-offset start-offset]
                             ;; disallow an empty match at `search-offset`:
                             #:nonempty-at-search? [nonempty? #f]
                             #:mode mode
@@ -139,13 +139,9 @@
                            [else "(or/c string? bytes?)"])
                           orig-in))
   
-  (define start-offset (cond
-                        [orig-start-offset
-                         (unless (exact-nonnegative-integer? orig-start-offset)
-                           (raise-argument-error who "exact-nonnegative-integer?" orig-start-offset))
-                         (check-range who "starting index" in orig-start-offset 0)
-                         orig-start-offset]
-                        [else 0]))
+  (unless (exact-nonnegative-integer? start-offset)
+    (raise-argument-error who "exact-nonnegative-integer?" start-offset))
+  (check-range who "starting index" in start-offset 0)
   (define end-offset (cond
                       [orig-end-offset
                        (unless (exact-nonnegative-integer? orig-end-offset)

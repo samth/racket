@@ -3429,6 +3429,10 @@ static Scheme_Object *do_raise_result_arity_error(const char *who, int argc, Sch
     got_argv[i-(3+use_realm)] = argv[i];
   }
 
+  /* a single value is passed directly, instead of in an array */
+  if (argc == (4+use_realm))
+    got_argv = (Scheme_Object **)got_argv[0];
+
   wrong_return_arity_for_realm(where, realm, expected,
                                argc-(3+use_realm), got_argv,
                                detail, detail ? strlen(detail) : 0);

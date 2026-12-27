@@ -114,6 +114,17 @@
         (check))
        (void)))))
 
+;; Check that `raise-range-error*` uses the given realm
+(parameterize ([current-error-message-adjuster
+                (lambda (mode)
+                  (case mode
+                    [(message)
+                     (lambda (who who-realm str str-realm)
+                       (values who who-realm (format "~a ~a ~a" who-realm str-realm str) str-realm))]
+                    [else #f]))])
+  (test-error-match #rx"^f: mars mars index" (raise-range-error* 'f 'mars "vector" "" 3 '#(1) 0 0))
+  (test-error-match #rx"^f: mars mars index" (raise-range-error* 'f 'mars "vector" "" 3 '#(1) 0 0 0)))
+
 (parameterize ([current-error-message-adjuster
                 (lambda (mode)
                   (case mode

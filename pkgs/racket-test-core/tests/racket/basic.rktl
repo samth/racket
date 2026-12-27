@@ -2630,6 +2630,10 @@
 (err/rt-test (raise-arity-error 1 1) exn:fail:contract?)
 
 (err/rt-test (raise-result-arity-error "f" 7 #f) exn:fail:contract:arity?/#f)
+(err/rt-test (raise-result-arity-error "f" 7 #f) exn:fail:contract? #rx"^raise-result-arity-error:")
+(err/rt-test (raise-result-arity-error* 'f "mars" 7 #f) exn:fail:contract? #rx"^raise-result-arity-error[*]:")
+(err/rt-test (raise-range-error* 'f "mars" "vector" "" 3 '#(1) 0 0) exn:fail:contract? #rx"^raise-range-error[*]:")
+(err/rt-test (raise-range-error* 'f "mars" "vector" "" 3 '#(1) 0 0 0) exn:fail:contract? #rx"^raise-range-error[*]:")
 (err/rt-test (raise-result-arity-error 'f -7 #f) exn:fail:contract:arity?/#f)
 (err/rt-test (raise-result-arity-error 'f 7 #"oops") exn:fail:contract:arity?/#f)
 

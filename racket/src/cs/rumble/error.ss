@@ -502,7 +502,7 @@
      alt-lower-bound)
     (do-raise-range-error who
                           in-who
-                          primitive-realm
+                          realm
                           type-description
                           index-prefix
                           index
@@ -539,6 +539,7 @@
                               upper-bound
                               alt-lower-bound)
     (check e-who symbol? in-who)
+    (check e-who symbol? realm)
     (check e-who string? type-description)
     (check e-who string? index-prefix)
     (check e-who exact-integer? index)
@@ -648,7 +649,8 @@
   (do-raise-result-arity-error who who-in realm num-expected-args where args))
 
 (define/who (do-raise-result-arity-error who who-in realm num-expected-args where args)
-  (check who symbol? :or-false who)
+  (check who symbol? :or-false who-in)
+  (check who symbol? realm)
   (check who exact-nonnegative-integer? num-expected-args)
   (check who string? :or-false where)
   (raise

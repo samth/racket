@@ -3928,6 +3928,16 @@
 (err/rt-test (rename-transformer-target 0) exn:fail:contract? #rx"^rename-transformer-target:")
 (err/rt-test (set!-transformer-procedure 0) exn:fail:contract? #rx"^set!-transformer-procedure:")
 
+;; ----------------------------------------
+;; `load-extension` when extensions are not supported
+
+(unless (eq? 'racket (system-type 'vm))
+  (err/rt-test (load-extension "no-such-extension.so")
+               exn:fail:unsupported?
+               #rx"extensions are not supported"))
+
+;; ----------------------------------------
+
 (report-errs)
 
 "last item in file"

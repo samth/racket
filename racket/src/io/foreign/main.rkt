@@ -106,9 +106,8 @@
 
 (define/who (default-load-extension path sym)
   (check who path-string? path)
-  (check who symbol? sym)
   (raise (exn:fail:unsupported
-          (error-message->string "default-load-extension" "extensions are not supported")
+          (error-message->string who "extensions are not supported")
           (current-continuation-marks))))
 
 

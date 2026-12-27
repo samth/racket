@@ -41522,18 +41522,14 @@
       (if (path-string? path_0)
         (void)
         (raise-argument-error 'default-load-extension "path-string?" path_0))
-      (if (symbol? sym_0)
-        (void)
-        (raise-argument-error 'default-load-extension "symbol?" sym_0))
       (raise
        (let ((app_0
-              (let ((who_0 "default-load-extension"))
-                (let ((msg_0 "extensions are not supported"))
-                  (error-message->adjusted-string
-                   who_0
-                   'racket/primitive
-                   msg_0
-                   'racket/primitive)))))
+              (let ((msg_0 "extensions are not supported"))
+                (error-message->adjusted-string
+                 'default-load-extension
+                 'racket/primitive
+                 msg_0
+                 'racket/primitive))))
          (|#%app| exn:fail:unsupported app_0 (current-continuation-marks)))))))
 (define 1/current-load-extension
   (make-parameter

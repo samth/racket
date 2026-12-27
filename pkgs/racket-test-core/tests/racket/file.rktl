@@ -1589,6 +1589,48 @@
     (test (void) close-output-port p)
     (test 10 values l)))
 
+;; Check that the `write-bytes-avail` family flushes buffered bytes and
+;; doesn't buffer its own
+(let ([f (make-temporary-file)])
+  (define (check-flush write-avail bstr)
+    (define o (open-output-file f #:exists 'truncate))
+    (test 2 write-bytes #"ab" o)
+    (test (bytes-length bstr) write-avail bstr o)
+    (test (bytes-append #"ab" bstr) call-with-input-file f (lambda (i) (read-bytes 10 i)))
+    (test 1 write-bytes #"z" o)
+    (close-output-port o)
+    (test (bytes-append #"ab" bstr #"z") call-with-input-file f (lambda (i) (read-bytes 10 i))))
+  (for* ([write-avail (in-list (list write-bytes-avail
+                                     write-bytes-avail*
+                                     write-bytes-avail/enable-break))]
+         [bstr (in-list '(#"cd" #""))])
+    (check-flush write-avail bstr))
+  (delete-file f))
+
+;; Check flush requests by the `write-bytes-avail` family on a custom port
+(let ()
+  (define flushes '())
+  (define blocked (make-semaphore))
+  (define p (make-output-port 'flushing
+                              always-evt
+                              (lambda (bstr start end non-block? breakable?)
+                                (cond
+                                  [(= start end)
+                                   (set! flushes (cons non-block? flushes))
+                                   (if (semaphore-try-wait? blocked)
+                                       0
+                                       (wrap-evt blocked (lambda (v) 0)))]
+                                  [else (- end start)]))
+                              void))
+  (test 0 write-bytes-avail* #"" p)
+  (test '(#t) values flushes)
+  (semaphore-post blocked)
+  (test 0 write-bytes-avail* #"" p)
+  (test '(#t #t) values flushes)
+  (thread (lambda () (sync (system-idle-evt)) (semaphore-post blocked)))
+  (test 0 write-bytes-avail #"" p)
+  (test '(#f #t #t) values flushes))
+
 (let ()
   (define-struct myport (port)
     #:property prop:output-port 0)

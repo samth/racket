@@ -15240,7 +15240,7 @@
                  (void)
                  (port-lock-slow out_0))
                (memory-order-acquire))
-             (if (fx= start12_0 end13_0)
+             (if (if buffer-ok?2_0 (fx= start12_0 end13_0) #f)
                (begin
                  (check-not-closed.1 #f who9_0 out_0)
                  (begin
@@ -15254,7 +15254,7 @@
                (let ((buffer_0 (core-port-buffer out_0)))
                  (let ((buf-pos_0 (direct-pos buffer_0)))
                    (let ((buf-end_0 (direct-end buffer_0)))
-                     (if (fx< buf-pos_0 buf-end_0)
+                     (if (if buffer-ok?2_0 (fx< buf-pos_0 buf-end_0) #f)
                        (let ((v_0
                               (let ((app_0 (fx- buf-end_0 buf-pos_0)))
                                 (fxmin app_0 (fx- end13_0 start12_0)))))
@@ -15292,61 +15292,28 @@
                                 (core-output-port-methods-write-out.1
                                  (core-port-vtable out_0))))
                            (if (procedure? write-out_0)
-                             (let ((v_0
-                                    (|#%app|
-                                     write-out_0
-                                     out_0
-                                     bstr11_0
-                                     start12_0
-                                     end13_0
-                                     (not buffer-ok?2_0)
-                                     enable-break?4_0
-                                     copy-bstr?1_0
-                                     #f)))
-                               (letrec*
-                                ((result-loop_0
-                                  (|#%name|
-                                   result-loop
-                                   (lambda (v_1)
-                                     (if (not v_1)
-                                       (begin
-                                         (begin
-                                           (memory-order-release)
-                                           (if (unsafe-struct*-cas!
-                                                out_0
-                                                2
-                                                #t
-                                                #f)
-                                             (void)
-                                             (port-unlock-slow out_0))
-                                           (assert-pop-lock-level! 'port)
-                                           (unsafe-end-atomic))
-                                         (if zero-ok?3_0
-                                           0
-                                           (try-again_0
-                                            out_0
-                                            extra-count-outs_0)))
-                                       (if (exact-positive-integer? v_1)
-                                         (begin
-                                           (port-count-all!
-                                            out_0
-                                            extra-count-outs_0
-                                            v_1
-                                            bstr11_0
-                                            start12_0)
-                                           (begin
-                                             (memory-order-release)
-                                             (if (unsafe-struct*-cas!
-                                                  out_0
-                                                  2
-                                                  #t
-                                                  #f)
-                                               (void)
-                                               (port-unlock-slow out_0))
-                                             (assert-pop-lock-level! 'port)
-                                             (unsafe-end-atomic))
-                                           v_1)
-                                         (if (evt? v_1)
+                             (let ((flush?_0 (fx= start12_0 end13_0)))
+                               (let ((nonbuffer/nonblock?_0
+                                      (if flush?_0
+                                        zero-ok?3_0
+                                        (not buffer-ok?2_0))))
+                                 (let ((v_0
+                                        (|#%app|
+                                         write-out_0
+                                         out_0
+                                         bstr11_0
+                                         start12_0
+                                         end13_0
+                                         nonbuffer/nonblock?_0
+                                         enable-break?4_0
+                                         copy-bstr?1_0
+                                         #f)))
+                                   (letrec*
+                                    ((result-loop_0
+                                      (|#%name|
+                                       result-loop
+                                       (lambda (v_1)
+                                         (if (not v_1)
                                            (begin
                                              (begin
                                                (memory-order-release)
@@ -15361,45 +15328,105 @@
                                                (unsafe-end-atomic))
                                              (if zero-ok?3_0
                                                0
-                                               (let ((new-v_0
-                                                      (if enable-break?4_0
-                                                        (sync/enable-break v_1)
-                                                        (sync v_1))))
+                                               (try-again_0
+                                                out_0
+                                                extra-count-outs_0)))
+                                           (if (if flush?_0 (eqv? v_1 0) #f)
+                                             (begin
+                                               (begin
+                                                 (memory-order-release)
+                                                 (if (unsafe-struct*-cas!
+                                                      out_0
+                                                      2
+                                                      #t
+                                                      #f)
+                                                   (void)
+                                                   (port-unlock-slow out_0))
+                                                 (assert-pop-lock-level! 'port)
+                                                 (unsafe-end-atomic))
+                                               0)
+                                             (if (exact-positive-integer? v_1)
+                                               (begin
+                                                 (port-count-all!
+                                                  out_0
+                                                  extra-count-outs_0
+                                                  v_1
+                                                  bstr11_0
+                                                  start12_0)
+                                                 (begin
+                                                   (memory-order-release)
+                                                   (if (unsafe-struct*-cas!
+                                                        out_0
+                                                        2
+                                                        #t
+                                                        #f)
+                                                     (void)
+                                                     (port-unlock-slow out_0))
+                                                   (assert-pop-lock-level!
+                                                    'port)
+                                                   (unsafe-end-atomic))
+                                                 v_1)
+                                               (if (evt? v_1)
                                                  (begin
                                                    (begin
-                                                     (unsafe-start-uninterruptible)
-                                                     (assert-push-lock-level!
-                                                      'port)
+                                                     (memory-order-release)
                                                      (if (unsafe-struct*-cas!
                                                           out_0
                                                           2
-                                                          #f
-                                                          #t)
+                                                          #t
+                                                          #f)
                                                        (void)
-                                                       (port-lock-slow out_0))
-                                                     (memory-order-acquire))
-                                                   (result-loop_0 new-v_0)))))
-                                           (begin
-                                             (begin
-                                               (memory-order-release)
-                                               (if (unsafe-struct*-cas!
-                                                    out_0
-                                                    2
-                                                    #t
-                                                    #f)
-                                                 (void)
-                                                 (port-unlock-slow out_0))
-                                               (assert-pop-lock-level! 'port)
-                                               (unsafe-end-atomic))
-                                             (internal-error
-                                              (format
-                                               "write-some-bytes: weird result ~s for ~s ~s ~s at ~s"
-                                               v_1
-                                               bstr11_0
-                                               start12_0
-                                               end13_0
-                                               out_0))))))))))
-                                (result-loop_0 v_0)))
+                                                       (port-unlock-slow
+                                                        out_0))
+                                                     (assert-pop-lock-level!
+                                                      'port)
+                                                     (unsafe-end-atomic))
+                                                   (if zero-ok?3_0
+                                                     0
+                                                     (let ((new-v_0
+                                                            (if enable-break?4_0
+                                                              (sync/enable-break
+                                                               v_1)
+                                                              (sync v_1))))
+                                                       (begin
+                                                         (begin
+                                                           (unsafe-start-uninterruptible)
+                                                           (assert-push-lock-level!
+                                                            'port)
+                                                           (if (unsafe-struct*-cas!
+                                                                out_0
+                                                                2
+                                                                #f
+                                                                #t)
+                                                             (void)
+                                                             (port-lock-slow
+                                                              out_0))
+                                                           (memory-order-acquire))
+                                                         (result-loop_0
+                                                          new-v_0)))))
+                                                 (begin
+                                                   (begin
+                                                     (memory-order-release)
+                                                     (if (unsafe-struct*-cas!
+                                                          out_0
+                                                          2
+                                                          #t
+                                                          #f)
+                                                       (void)
+                                                       (port-unlock-slow
+                                                        out_0))
+                                                     (assert-pop-lock-level!
+                                                      'port)
+                                                     (unsafe-end-atomic))
+                                                   (internal-error
+                                                    (format
+                                                     "write-some-bytes: weird result ~s for ~s ~s ~s at ~s"
+                                                     v_1
+                                                     bstr11_0
+                                                     start12_0
+                                                     end13_0
+                                                     out_0)))))))))))
+                                    (result-loop_0 v_0)))))
                              (begin
                                (begin
                                  (memory-order-release)

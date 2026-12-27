@@ -19,7 +19,7 @@
   (let try-again ([out out] [extra-count-outs null])
     (port-lock out)
     (cond
-      [(fx= start end)
+      [(and buffer-ok? (fx= start end))
        (check-not-closed who out)
        (port-unlock out)
        0]
@@ -28,7 +28,7 @@
        (define buf-pos (direct-pos buffer))
        (define buf-end (direct-end buffer))
        (cond
-         [(buf-pos . fx< . buf-end)
+         [(and buffer-ok? (buf-pos . fx< . buf-end))
           ;; Copy bytes directly to buffer
           (define v (fxmin (fx- buf-end buf-pos) (fx- end start)))
           (bytes-copy! (direct-bstr buffer) buf-pos bstr start (fx+ start v))
@@ -42,7 +42,10 @@
           (define write-out (method core-output-port out write-out))
           (cond
             [(procedure? write-out)
-             (define v (write-out out bstr start end (not buffer-ok?) enable-break? copy-bstr? #f))
+             ;; An empty write is a flush request, and it must not block if `zero-ok?`
+             (define flush? (fx= start end))
+             (define nonbuffer/nonblock? (if flush? zero-ok? (not buffer-ok?)))
+             (define v (write-out out bstr start end nonbuffer/nonblock? enable-break? copy-bstr? #f))
              (let result-loop ([v v])
                (cond
                  [(not v)
@@ -50,6 +53,9 @@
                   (if zero-ok?
                       0
                       (try-again out extra-count-outs))]
+                 [(and flush? (eqv? v 0))
+                  (port-unlock out)
+                  0]
                  [(exact-positive-integer? v)
                   (port-count-all! out extra-count-outs v bstr start)
                   (port-unlock out)

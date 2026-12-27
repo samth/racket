@@ -24012,7 +24012,8 @@
                                               (bad-dot_0))))))
                                     (if (unsafe-fx< index_0 5)
                                       (let ((new-error-thunk_0
-                                             (if (not error-thunk_0)
+                                             (if error-thunk_0
+                                               error-thunk_0
                                                (if (pair? args_0)
                                                  (if (let ((a_0 (car args_0)))
                                                        (let ((or-part_0
@@ -24032,8 +24033,7 @@
                                                        fmt_0
                                                        args_0)))
                                                    #f)
-                                                 #f)
-                                               #f)))
+                                                 #f))))
                                         (let ((app_0 (add1 i_1)))
                                           (let ((app_1
                                                  (add1 expected-count_0)))
@@ -24043,7 +24043,8 @@
                                              (next_0 args_0)
                                              new-error-thunk_0))))
                                       (let ((new-error-thunk_0
-                                             (if (not error-thunk_0)
+                                             (if error-thunk_0
+                                               error-thunk_0
                                                (if (pair? args_0)
                                                  (if (not (char? (car args_0)))
                                                    (|#%name|
@@ -24056,8 +24057,7 @@
                                                        fmt_0
                                                        args_0)))
                                                    #f)
-                                                 #f)
-                                               #f)))
+                                                 #f))))
                                         (let ((app_0 (add1 i_1)))
                                           (let ((app_1
                                                  (add1 expected-count_0)))

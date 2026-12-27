@@ -42,20 +42,20 @@
                    (loop (add1 i) (add1 expected-count) (next args) error-thunk)]
                   [else (bad-dot)]))]
              [(#\x #\X #\o #\O #\b #\B)
-              (define new-error-thunk (and (not error-thunk)
-                                           (pair? args)
-                                           (let ([a (car args)])
-                                             (or (not (number? a))
-                                                 (not (exact? a))))
-                                           (lambda ()
-                                             (arg-type-error who "exact integer" (car args) fmt args))))
+              (define new-error-thunk (or error-thunk
+                                          (and (pair? args)
+                                               (let ([a (car args)])
+                                                 (or (not (number? a))
+                                                     (not (exact? a))))
+                                               (lambda ()
+                                                 (arg-type-error who "exact integer" (car args) fmt args)))))
               (loop (add1 i) (add1 expected-count) (next args) new-error-thunk)]
              [(#\c #\C)
-              (define new-error-thunk (and (not error-thunk)
-                                           (pair? args)
-                                           (not (char? (car args)))
-                                           (lambda ()
-                                             (arg-type-error who "character" (car args) fmt args))))
+              (define new-error-thunk (or error-thunk
+                                          (and (pair? args)
+                                               (not (char? (car args)))
+                                               (lambda ()
+                                                 (arg-type-error who "character" (car args) fmt args)))))
               (loop (add1 i) (add1 expected-count) (next args) new-error-thunk)]
              [else
               (cond

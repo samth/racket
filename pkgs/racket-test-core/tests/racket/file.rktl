@@ -1707,6 +1707,12 @@
   (err/rt-test (format "~o") exn:application:mismatch?)
   (err/rt-test (format "~o" 1 2) exn:application:mismatch?)
   (err/rt-test (format "~c" 1) exn:application:mismatch?)
+  ;; the first bad argument is reported, even with others after it
+  (err/rt-test (format "~c~c" 1 2) exn:application:mismatch? #rx"requires.*character.* 1;")
+  (err/rt-test (format "~c~c" 1 #\a) exn:application:mismatch? #rx"requires.*character.* 1;")
+  (err/rt-test (format "~c~x" 1 2) exn:application:mismatch? #rx"requires.*character.* 1;")
+  (err/rt-test (format "~x~x" 'a 'b) exn:application:mismatch? #rx"requires.*exact.*'a;")
+  (err/rt-test (format "~x~c" 'a #\b) exn:application:mismatch? #rx"requires.*exact.*'a;")
   (err/rt-test (format "~x" 'a) exn:application:mismatch?)
   (err/rt-test (format "~x" 4.0) exn:application:mismatch?)
   (err/rt-test (format "~x" 5+4.0i) exn:application:mismatch?))

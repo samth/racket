@@ -50,8 +50,9 @@
                                    (raise
                                     (exn:fail:contract:arity
                                      (error-message->string
-                                      (string-append
-                                       what " " (if chaperone? "chaperone" "impersonator"))
+                                      (string->symbol
+                                       (string-append
+                                        what " " (if chaperone? "chaperone" "impersonator")))
                                       (string-append
                                        "result wrapper returned wrong number of values\n"
                                        "  expected count: " (number->string (length rs)) "\n"
@@ -66,8 +67,9 @@
                 (raise
                  (exn:fail:contract:arity
                   (error-message->string
-                   (string-append
-                    what " " (if chaperone? "chaperone" "impersonator"))
+                   (string->symbol
+                    (string-append
+                     what " " (if chaperone? "chaperone" "impersonator")))
                    (string-append
                     "returned wrong number of values\n"
                     "  expected count: 2\n"

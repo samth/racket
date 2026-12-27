@@ -9554,12 +9554,13 @@
                         (raise
                          (let ((app_0
                                 (let ((who_1
-                                       (string-append
-                                        what_0
-                                        " "
-                                        (if chaperone?_0
-                                          "chaperone"
-                                          "impersonator"))))
+                                       (string->symbol
+                                        (string-append
+                                         what_0
+                                         " "
+                                         (if chaperone?_0
+                                           "chaperone"
+                                           "impersonator")))))
                                   (let ((msg_0
                                          (let ((app_0
                                                 (number->string
@@ -9609,10 +9610,11 @@
             (raise
              (let ((app_0
                     (let ((who_1
-                           (string-append
-                            what_0
-                            " "
-                            (if chaperone?_0 "chaperone" "impersonator"))))
+                           (string->symbol
+                            (string-append
+                             what_0
+                             " "
+                             (if chaperone?_0 "chaperone" "impersonator")))))
                       (let ((msg_0
                              (string-append
                               "returned wrong number of values\n"

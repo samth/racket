@@ -2888,6 +2888,12 @@
 
 (err/rt-test (chaperone-evt always-evt (lambda () 0)))
 (test #t evt? (chaperone-evt always-evt (lambda (x) x)))
+(err/rt-test (sync (chaperone-evt always-evt (lambda (x) x)))
+             exn:fail:contract:arity?
+             #rx"evt chaperone: returned wrong number of values")
+(err/rt-test (sync (chaperone-evt always-evt (lambda (x) (values x (lambda (v) (values v v))))))
+             exn:fail:contract:arity?
+             #rx"evt chaperone: .*returned wrong number of values")
 (err/rt-test (sync (chaperone-evt never-evt (lambda (x) x))))
 (err/rt-test (sync (chaperone-evt never-evt (lambda (x) (values x (lambda () 10))))))
 (test #f sync/timeout 0 (chaperone-evt never-evt (lambda (x) (values x (lambda (v) 10)))))

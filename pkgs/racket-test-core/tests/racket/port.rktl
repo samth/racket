@@ -1087,6 +1087,20 @@
   (test #t values i?))
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Check `write-bytes-avail-evt` on a port that isn't ready for writing:
+
+(let-values ([(in out) (make-pipe 3)])
+  (test 3 write-bytes #"abc" out)
+  (define evt (write-bytes-avail-evt #"de" out))
+  (test #f sync/timeout 0 evt)
+  (test #f sync/timeout 0.01 evt)
+  (test 'other sync (wrap-evt (alarm-evt (+ (current-inexact-milliseconds) 10)) (lambda (v) 'other)) evt)
+  (thread (lambda () (sync (system-idle-evt)) (read-byte in)))
+  (test 1 sync evt)
+  (test #f sync/timeout 0 evt)
+  (test #"bcd" read-bytes 3 in))
+
+;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Peeking in a limited pipe extends the limit:
 
 (let-values ([(in out) (make-pipe 3)])

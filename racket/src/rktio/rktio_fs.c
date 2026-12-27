@@ -1149,9 +1149,9 @@ int rktio_make_directory_with_permissions(rktio_t *rktio, const char *filename, 
   char *copied = NULL;
   const WIDE_PATH_t *wp;
 
-  /* Make sure path doesn't have trailing separator: */
+  /* Make sure path doesn't have trailing separator, but keep a root "/": */
   len = strlen(filename);
-  while (len && IS_A_SEP(filename[len - 1])) {
+  while ((len > 1) && IS_A_SEP(filename[len - 1])) {
     if (!copied)
       copied = MSC_IZE(strdup)(filename);
     copied[--len] = 0;
@@ -1175,7 +1175,8 @@ int rktio_make_directory_with_permissions(rktio_t *rktio, const char *filename, 
       break;
   }
 
-  if (errno == EEXIST)
+  if ((errno == EEXIST)
+      || (errno == EISDIR)) /* Mac OS result for "/" */
     set_racket_error(RKTIO_ERROR_EXISTS);
   else
     get_posix_error();

@@ -1878,6 +1878,8 @@
     (make-directory d2 #o500)
     (test #o500 file-or-directory-permissions d2 'bits)
     (delete-directory/files dir)))
+(unless (eq? 'windows (system-type))
+  (err/rt-test (make-directory "/") exn:fail:filesystem:exists?))
 (err/rt-test (make-directory "would-be-new" 'a))
 (err/rt-test (make-directory "would-be-new" -1))
 

@@ -2472,6 +2472,26 @@
      (test #t values hit?)
      (test 0 hash-count ht4))))
 
+;; Check that key-proc is not called for a bad index:
+(as-chaperone-or-impersonator
+ ([chaperone-hash impersonate-hash])
+ (define called '())
+ (define (mk ht)
+   (chaperone-hash ht
+                   (lambda (h k) (values k (lambda (h k v) v)))
+                   (lambda (h k v) (values k v))
+                   (lambda (h k) k)
+                   (lambda (h k) (set! called (cons k called)) k)))
+ (define ht (mk (mk (make-hash '((1 . 2))))))
+ ;; Not passing `ht` to `test`, because printing `ht` calls key-proc
+ (test 'bad 'key (hash-iterate-key ht 5 'bad))
+ (test 'bad 'value (hash-iterate-value ht 5 'bad))
+ (test '(bad . bad) 'pair (hash-iterate-pair ht 5 'bad))
+ (test-values '(bad bad) (lambda () (hash-iterate-key+value ht 5 'bad)))
+ (test '() values called)
+ (test 1 'key (hash-iterate-key ht (hash-iterate-first ht) 'bad))
+ (test '(1 1) values called))
+
 ;; Check use of equal-key-proc argument:
 (as-chaperone-or-impersonator
  ([chaperone-hash impersonate-hash]

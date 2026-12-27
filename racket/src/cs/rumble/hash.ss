@@ -1367,15 +1367,20 @@
      [(hash-impersonator? ht)
       (let ([procs (hash-impersonator-procs ht)]
             [ht (impersonator-next ht)])
-        (|#%app| (hash-procs-key procs) ht (loop ht)))]
+        (let ([k (loop ht)])
+          (if (eq? k none2)
+              none2
+              (|#%app| (hash-procs-key procs) ht k))))]
      [(hash-chaperone? ht)
       (let ([procs (hash-chaperone-procs ht)]
             [ht (impersonator-next ht)])
-        (let* ([k (loop ht)]
-               [new-k (|#%app| (hash-procs-key procs) ht k)])
-          (unless (chaperone-of? new-k k)
-            (raise-chaperone-error who "key" k new-k))
-          new-k))]
+        (let ([k (loop ht)])
+          (if (eq? k none2)
+              none2
+              (let ([new-k (|#%app| (hash-procs-key procs) ht k)])
+                (unless (chaperone-of? new-k k)
+                  (raise-chaperone-error who "key" k new-k))
+                new-k))))]
      [(impersonator? ht)
       (loop (impersonator-next ht))]
      [else

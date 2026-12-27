@@ -219,6 +219,23 @@
   (for ([cvt (in-list (list values byte-regexp byte-pregexp))])
     (test '(#"" #"a" #"z" #"q" #"")
           regexp-split (cvt #"\x80") #"\x80a\x80z\x80q\x80"))
+  ;; --------------------
+  ;; byte pattern on a string: `start` and `end` count characters, and
+  ;; positions in the result count bytes
+  (let ([str "\u03BBb\u03BBbb"])
+    (test '((2 . 3) (5 . 6) (6 . 7)) regexp-match-positions* #rx#"b" str)
+    (test '((2 . 3) (5 . 6) (6 . 7)) regexp-match-positions* #rx#"b" str 1)
+    (test '((5 . 6)) regexp-match-positions* #rx#"b" str 2 4)
+    (test '(((5 . 6)) ((6 . 7))) regexp-match-positions* #rx#"b" str 2 #:match-select values)
+    (test '(#"b" #"\316\273b" #"b") regexp-match* #rx#"[^b]*b" str 1)
+    (test '(#"\316\273b") regexp-match* #rx#"[^b]*b" str 2 4)
+    (test '(#"\316\273" #"b" #"") regexp-match* #rx#"b" str 2 4 #:gap-select? #t)
+    (test '(#"" #"\316\273" #"" #"") regexp-split #rx#"b" str 1)
+    (test '(#"\316\273" #"") regexp-split #rx#"b" str 2 4)
+    (test #"\316\273b\316\273xb" regexp-replace* #rx#"b" str #"x" 2 4)
+    (err/rt-test (regexp-match-positions* #rx#"b" str 6))
+    (err/rt-test (regexp-match* #rx#"b" str 6))
+    (err/rt-test (regexp-match* #rx#"b" str 0 6)))
   ;; ---------- tests with zero-length matches ----------
   ;; Many of these tests can be repeated with Perl.  To try something in Perl,
   ;; put this code in a file:

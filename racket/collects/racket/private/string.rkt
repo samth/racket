@@ -170,6 +170,21 @@
          (or (bytes-utf-8-length ipre #f i)
              (loop (add1 i))))]))
 
+  ;; When matching a byte pattern to a string, convert the string to
+  ;; bytes, and convert `start` and `end` from character positions to
+  ;; byte positions. Invalid arguments are returned as-is, so that
+  ;; `regexp-loop` can complain about them.
+  (define (string-input->bytes string pattern start end)
+    (if (and (string? string)
+             (or (byte-regexp? pattern) (bytes? pattern))
+             (exact-nonnegative-integer? start)
+             (or (not end) (exact-nonnegative-integer? end))
+             (<= start (or end start) (string-length string)))
+        (values (string->bytes/utf-8 string)
+                (string-utf-8-length string 0 start)
+                (and end (string-utf-8-length string 0 end)))
+        (values string start end)))
+
   ;; Helper macro for the regexp functions below, with some utilities.
   (define (bstring-length s)
     (if (bytes? s) (bytes-length s) (string-length s)))
@@ -295,15 +310,16 @@
                            mend end ipre 0-ok?)))))))))))
 
   ;; Returns all the positions at which the pattern matched.
-  (define (regexp-match-positions* pattern string [start 0] [end #f] [ipre #""]
+  (define (regexp-match-positions* pattern string [start-pos 0] [end-pos #f] [ipre #""]
                                    #:match-select [match-select car])
     (unless (procedure? match-select)
       (raise-argument-error 'regexp-match-positions* "procedure?" match-select))
+    (define-values [buf start end] (string-input->bytes string pattern start-pos end-pos))
     ;; Note: no need for a #:gap-select?, since it is easily inferred from the
     ;; resulting matches
     (if (eq? match-select car)
       ;; common case
-      (regexp-loop regexp-match-positions* loop start end pattern string ipre
+      (regexp-loop regexp-match-positions* loop start end pattern buf ipre
         ;; success-choose:
         (lambda (start ms acc) (cons (car ms) acc))
         ;; failure-k:
@@ -321,7 +337,7 @@
         ;; flags
         #f #f)
       ;; using some selector
-      (regexp-loop regexp-match-positions* loop start end pattern string ipre
+      (regexp-loop regexp-match-positions* loop start end pattern buf ipre
         ;; success-choose:
         (lambda (start ms acc) (cons (match-select ms) acc))
         ;; failure-k:
@@ -381,13 +397,12 @@
         #f #t)))
 
   ;; Small helper for the functions below
-  (define (get-buf+sub string pattern start ipre)
-    (let ([buf (if (and (string? string)
-                        (or (byte-regexp? pattern) (bytes? pattern)))
-                 (string->bytes/utf-8 string (char->integer #\?))
-                 string)])
+  (define (get-buf+sub string pattern start-pos end-pos ipre)
+    (let-values ([(buf start end) (string-input->bytes string pattern start-pos end-pos)])
       (values
        buf
+       start
+       end
        (if (or (bytes? buf)
                (and (path? string)
                     (or (bytes? pattern) (byte-regexp? pattern))))
@@ -429,8 +444,8 @@
 
   ;; Splits a string into a list by removing any piece which matches
   ;; the pattern.
-  (define (regexp-split pattern string [start 0] [end #f] [ipre #""])
-    (define-values [buf sub] (get-buf+sub string pattern start ipre))
+  (define (regexp-split pattern string [start-pos 0] [end-pos #f] [ipre #""])
+    (define-values [buf start end sub] (get-buf+sub string pattern start-pos end-pos ipre))
     (regexp-loop regexp-split loop start end pattern buf ipre
       ;; success-choose:
       (lambda (start ms acc) (cons (sub buf start (caar ms)) acc))
@@ -449,14 +464,14 @@
   ;; Like splitting, but insert a replacement between matches
   (define -regexp-replace*
     (let ([regexp-replace*
-           (lambda (pattern string orig-replacement [start 0] [end #f] [ipre #""])
+           (lambda (pattern string orig-replacement [start-pos 0] [end-pos #f] [ipre #""])
              (cond
-               [(and (eqv? start 0)
-                     (or (eqv? end #f)
-                         (eqv? end (cond
-                                     [(bytes? string) (bytes-length string)]
-                                     [(string? string) (string-length string)]
-                                     [else #f]))))
+               [(and (eqv? start-pos 0)
+                     (or (eqv? end-pos #f)
+                         (eqv? end-pos (cond
+                                         [(bytes? string) (bytes-length string)]
+                                         [(string? string) (string-length string)]
+                                         [else #f]))))
                 ;; use primitive implementation, which handles the
                 ;; no-match case better and tends to be a little faster
                 (regexp-replace* pattern string orig-replacement ipre)]
@@ -497,7 +512,7 @@
                       (string->bytes/utf-8 orig-replacement)
                       orig-replacement))
 
-                (define-values [buf sub] (get-buf+sub string pattern start ipre))
+                (define-values [buf start end sub] (get-buf+sub string pattern start-pos end-pos ipre))
 
                 (define (checked-apply proc args)
                   (define v (apply proc args))
@@ -603,7 +618,7 @@
 
   ;; Returns all the matches for the pattern in the string, optionally
   ;; other submatches and/or gap strings too.
-  (define (regexp-match* pattern string [start 0] [end #f] [ipre #""]
+  (define (regexp-match* pattern string [start-pos 0] [end-pos #f] [ipre #""]
                          #:match-select [match-select car]
                          #:gap-select?  [gap-select   #f])
     (cond
@@ -618,12 +633,12 @@
          "regexp-match*: one of `match-select' or `gap-select' must be non-#f"
          (current-continuation-marks)))]
       ;; no match-select => same as `regexp-split'
-      [(not match-select) (regexp-split pattern string start end ipre)]
+      [(not match-select) (regexp-split pattern string start-pos end-pos ipre)]
       [(not (procedure? match-select))
        (raise-argument-error 'regexp-match* "(or/c procedure? #f)" match-select)]
       ;; uncommon case => full code
       [(not (eq? match-select car))
-       (define-values [buf sub] (get-buf+sub string pattern start ipre))
+       (define-values [buf start end sub] (get-buf+sub string pattern start-pos end-pos ipre))
        (regexp-loop regexp-explode loop start end pattern buf ipre
          ;; success-choose:
          (lambda (start ms acc)
@@ -654,7 +669,7 @@
          gap-select #f)]
       ;; default for matches, but also include gaps
       [gap-select
-       (define-values [buf sub] (get-buf+sub string pattern start ipre))
+       (define-values [buf start end sub] (get-buf+sub string pattern start-pos end-pos ipre))
        (regexp-loop regexp-explode loop start end pattern buf ipre
          ;; success-choose:
          (lambda (start ms acc)
@@ -674,7 +689,7 @@
       ;; default case => optimized with specific code (this is the previous
       ;; functionality of `regexp-explode*' too)
       [else
-       (define-values [buf sub] (get-buf+sub string pattern start ipre))
+       (define-values [buf start end sub] (get-buf+sub string pattern start-pos end-pos ipre))
        (regexp-loop regexp-match* loop start end pattern buf ipre
          ;; success-choose:
          (lambda (start ms acc) (cons (sub buf (caar ms) (cdar ms)) acc))

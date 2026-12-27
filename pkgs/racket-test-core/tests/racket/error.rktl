@@ -103,6 +103,13 @@
    (begin
      (check)
      (void)))
+  ;; an adjuster applies even when its mark is outside a prompt
+  (with-continuation-mark
+   error-message-adjuster-key
+   adjuster
+   (begin
+     (call-with-continuation-prompt check)
+     (void)))
   (parameterize ([current-error-message-adjuster adjuster])
     (with-continuation-mark
      error-message-adjuster-key

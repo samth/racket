@@ -60,7 +60,7 @@
                    (apply-adj adj vals))]
              [else (loop (cdr modes))]))])))
   (cond
-    [(eq? none (continuation-mark-set-first #f error-message-adjuster-key none))
+    [(eq? none (continuation-mark-set-first #f error-message-adjuster-key none the-root-continuation-prompt-tag))
      (apply-adjuster (|#%app| current-error-message-adjuster) vals)]
     [else
      (let loop ([procs (continuation-mark-set->list #f

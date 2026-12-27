@@ -3917,7 +3917,7 @@
 (define lazy-bytes-advance!
   (lambda (s_0 given-pos_0 force?_0)
     (begin
-      (if force?_0 (lazy-bytes-before-end? s_0 given-pos_0 'eof) (void))
+      (if force?_0 (lazy-bytes-before-end? s_0 (sub1 given-pos_0) 'eof) (void))
       (let ((pos_0 (min given-pos_0 (lazy-bytes-end s_0))))
         (if (if (lazy-bytes? s_0) (not (lazy-bytes-peek? s_0)) #f)
           (let ((discarded-count_0 (lazy-bytes-discarded-count s_0)))

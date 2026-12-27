@@ -59,7 +59,8 @@
   ;; The promise is that we won't ask for bytes before
   ;; `pos` minus the `max-lookbehind`
   (when force?
-    (lazy-bytes-before-end? s given-pos 'eof))
+    ;; Get all bytes before `given-pos`, but don't wait for one at `given-pos`
+    (lazy-bytes-before-end? s (sub1 given-pos) 'eof))
   (define pos (min given-pos (lazy-bytes-end s)))
   (when (and (lazy-bytes? s)
              (not (lazy-bytes-peek? s)))

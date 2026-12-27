@@ -2341,4 +2341,23 @@
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+;; Check that an empty match at the end of available input doesn't wait
+;; for more input when bytes before the match are written to a port
+(when (eq? 'chez-scheme (system-type 'vm)) ; BC waits
+  (define (check rx input expect expect-out)
+    (define-values (in out) (make-pipe))
+    (define skipped (open-output-bytes))
+    (write-bytes input out)
+    (define result #f)
+    (define t (thread (lambda () (set! result (regexp-match rx in 0 #f skipped)))))
+    (test t sync/timeout 10 t)
+    (kill-thread t)
+    (test expect values result)
+    (test expect-out get-output-bytes skipped)
+    (close-output-port out)
+    (test eof read-byte in))
+  (check #rx"" #"" '(#"") #"")
+  (check #rx"(?<=a)" #"a" '(#"") #"a")
+  (check #rx"(?<=a)" #"xa" '(#"") #"xa"))
+
 (report-errs)

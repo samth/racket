@@ -22390,59 +22390,63 @@
                             (if (pair? v_0)
                               (if (pair? (cdr v_0))
                                 (if (null? (cddr v_0))
-                                  (if (not alt-list-constructor11_0)
-                                    (if (let ((or-part_0
-                                               (not (eq? mode5_0 #t))))
-                                          (if or-part_0
-                                            or-part_0
-                                            (config-get
-                                             config9_0
-                                             1/print-reader-abbreviations)))
-                                      (let ((starts-@?_0
-                                             (|#%name|
-                                              starts-@?
-                                              (lambda (v_1)
-                                                (if (symbol? v_1)
-                                                  (let ((s_0
-                                                         (symbol->print-string.1
-                                                          unsafe-undefined
-                                                          config9_0
-                                                          #f
-                                                          #f
-                                                          v_1)))
-                                                    (char=?
-                                                     '#\x40
-                                                     (string-ref s_0 0)))
-                                                  #f)))))
-                                        (let ((tmp_0 (car v_0)))
-                                          (if (eq? tmp_0 'quote)
-                                            "'"
-                                            (if (eq? tmp_0 'quasiquote)
-                                              "`"
-                                              (if (eq? tmp_0 'unquote)
-                                                (if (starts-@?_0 (cadr v_0))
-                                                  ", "
-                                                  ",")
-                                                (if (eq?
-                                                     tmp_0
-                                                     'unquote-splicing)
-                                                  ",@"
-                                                  (if (eq? tmp_0 'syntax)
-                                                    "#'"
-                                                    (if (eq?
-                                                         tmp_0
-                                                         'quasisyntax)
-                                                      "#`"
-                                                      (if (eq? tmp_0 'unsyntax)
-                                                        (if (starts-@?_0
-                                                             (cadr v_0))
-                                                          "#, "
-                                                          "#,")
+                                  (if (not alt-list-prefix10_0)
+                                    (if (not alt-list-constructor11_0)
+                                      (if (let ((or-part_0
+                                                 (not (eq? mode5_0 #t))))
+                                            (if or-part_0
+                                              or-part_0
+                                              (config-get
+                                               config9_0
+                                               1/print-reader-abbreviations)))
+                                        (let ((starts-@?_0
+                                               (|#%name|
+                                                starts-@?
+                                                (lambda (v_1)
+                                                  (if (symbol? v_1)
+                                                    (let ((s_0
+                                                           (symbol->print-string.1
+                                                            unsafe-undefined
+                                                            config9_0
+                                                            #f
+                                                            #f
+                                                            v_1)))
+                                                      (char=?
+                                                       '#\x40
+                                                       (string-ref s_0 0)))
+                                                    #f)))))
+                                          (let ((tmp_0 (car v_0)))
+                                            (if (eq? tmp_0 'quote)
+                                              "'"
+                                              (if (eq? tmp_0 'quasiquote)
+                                                "`"
+                                                (if (eq? tmp_0 'unquote)
+                                                  (if (starts-@?_0 (cadr v_0))
+                                                    ", "
+                                                    ",")
+                                                  (if (eq?
+                                                       tmp_0
+                                                       'unquote-splicing)
+                                                    ",@"
+                                                    (if (eq? tmp_0 'syntax)
+                                                      "#'"
+                                                      (if (eq?
+                                                           tmp_0
+                                                           'quasisyntax)
+                                                        "#`"
                                                         (if (eq?
                                                              tmp_0
-                                                             'unsyntax-splicing)
-                                                          "#,@"
-                                                          #f))))))))))
+                                                             'unsyntax)
+                                                          (if (starts-@?_0
+                                                               (cadr v_0))
+                                                            "#, "
+                                                            "#,")
+                                                          (if (eq?
+                                                               tmp_0
+                                                               'unsyntax-splicing)
+                                                            "#,@"
+                                                            #f))))))))))
+                                        #f)
                                       #f)
                                     #f)
                                   #f)

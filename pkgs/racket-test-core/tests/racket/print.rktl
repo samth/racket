@@ -119,6 +119,13 @@
         (parameterize ([print-unreadable #f])
           (format "~s" (c 1 2))))
 
+  ;; no reader abbreviation for a prefab key and fields
+  (ptest "'#s(quote x)" (make-prefab-struct 'quote 'x))
+  (ptest "'#s(c quote x)" (c 'quote 'x))
+  (parameterize ([print-reader-abbreviations #t])
+    (test "#s(quote x)" format "~s" (make-prefab-struct 'quote 'x))
+    (test "#s(c quote x)" format "~s" (c 'quote 'x)))
+
   (let ([s (b 1 2)])
     (ptest "(list (cons (b 1 2) 0) (cons (b 1 2) 0))" (list (cons s 0) (cons s 0))))
 

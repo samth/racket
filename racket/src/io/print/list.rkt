@@ -22,6 +22,7 @@
          (pair? v)
          (pair? (cdr v))
          (null? (cddr v))
+         (not alt-list-prefix)
          (not alt-list-constructor)
          (or (not (eq? mode WRITE-MODE))
              (config-get config print-reader-abbreviations))

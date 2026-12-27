@@ -1292,6 +1292,9 @@
 (test #\[ syntax-property (read-syntax 'x (open-input-string "#[1 2]")) 'paren-shape)
 (test #\{ syntax-property (read-syntax 'x (open-input-string "{1 2 3}")) 'paren-shape)
 (test #\{ syntax-property (read-syntax 'x (open-input-string "#{1 2}")) 'paren-shape)
+(test #f syntax-property (read-syntax 'x (open-input-string "#\\[")) 'paren-shape)
+(test #f syntax-property (read-syntax 'x (open-input-string "#\\{")) 'paren-shape)
+(test #f syntax-property (read-syntax 'x (open-input-string "#\\u5B")) 'paren-shape)
 
 ;; ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Check `read/recursive`

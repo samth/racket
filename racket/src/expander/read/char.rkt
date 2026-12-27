@@ -110,4 +110,4 @@
   (wrap char
         in
         config
-        char))
+        #f))

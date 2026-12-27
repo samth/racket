@@ -64353,7 +64353,7 @@ static const char *startup_source =
 "(list name32_0)))))))))))))))))))"
 " c_0))"
 " c_0)))))))"
-"(wrap char_0 in_0 config_0 char_0))))))"
+"(wrap char_0 in_0 config_0 #f))))))"
 "(define-values"
 "(read-quote)"
 "(lambda(read-one_0 sym_0 desc_0 c_0 in_0 config_0)"

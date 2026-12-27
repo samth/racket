@@ -452,6 +452,24 @@
 
 (test -4 procedure-arity-mask apply)
 
+;; Check that a structure instance that is not a procedure is rejected
+(let ()
+  (struct s (a))
+  (define (check v)
+    (err/rt-test (procedure-arity v) exn:fail:contract? #rx"procedure-arity: .*expected: procedure[?]")
+    (err/rt-test (procedure-arity-mask v) exn:fail:contract? #rx"procedure-arity-mask: .*expected: procedure[?]")
+    (err/rt-test (procedure-arity-includes? v 1) exn:fail:contract? #rx"procedure-arity-includes[?]: .*expected: procedure[?]"))
+  (check (s 1))
+  (check (chaperone-struct (s 1) s-a (lambda (x v) v)))
+  (check (make-hash))
+  (check (current-thread))
+  ;; An instance with `prop:procedure` is a procedure that accepts no arguments
+  ;; when the property's field does not have a procedure
+  (struct p (f) #:property prop:procedure 0)
+  (test '() procedure-arity (p 5))
+  (test '() procedure-arity (p (s 1)))
+  (test #f procedure-arity-includes? (p (s 1)) 1))
+
 ;; ------------------------------------------------------------
 ;; Check arity reporting for methods.
 

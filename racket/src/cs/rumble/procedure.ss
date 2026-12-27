@@ -310,7 +310,7 @@
                    [(eq? v 'position-based-accessor) 4]
                    [(eq? v 'position-based-mutator) 8]
                    [else
-                    (proc-arity-mask v (add1 shift) 0)]))]))]))]
+                    (proc-arity-mask v (add1 shift) (if v 0 fail-v))]))]))]))]
        [else
         (or fail-v
             (raise-argument-error who "procedure?" orig-f))]))]))

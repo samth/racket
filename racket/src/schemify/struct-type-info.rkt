@@ -74,7 +74,9 @@
                         [`(,_ #f . ,_) 'non-prefab]
                         [`(,_ (current-inspector) . ,_) 'non-prefab]
                         [`(,_ 'current . ,_) 'non-prefab]
-                        [`(,_ 'prefab ,_ ',immutables . ,_) immutables]
+                        [`(,_ 'prefab ,_ '(,immutables ...) . ,_)
+                         (and (andmap exact-nonnegative-integer? immutables)
+                              immutables)]
                         [`(,_ 'prefab ,_) '()]
                         [`(,_ 'prefab) '()]
                         [`,_ #f])]
@@ -134,8 +136,9 @@
                           [`(,_ ,_) '()]
                           [`(,_ ,_ ,proc-spec)
                            (handle-proc-spec proc-spec '())]
-                          [`(,_ ,_ ,proc-spec ',immutables . ,_)
-                           (handle-proc-spec proc-spec immutables)]
+                          [`(,_ ,_ ,proc-spec '(,immutables ...) . ,_)
+                           (and (andmap exact-nonnegative-integer? immutables)
+                                (handle-proc-spec proc-spec immutables))]
                           [`,_ #f])))
                  (and (if (eq? prefab-imms 'non-prefab)
                           non-prefab-imms

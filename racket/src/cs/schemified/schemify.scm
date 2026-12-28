@@ -10021,16 +10021,22 @@
                                                                                                                                           a_4)))
                                                                                                                                     (if (pair?
                                                                                                                                          p_9)
-                                                                                                                                      (let ((a_5
-                                                                                                                                             (cdr
-                                                                                                                                              p_9)))
-                                                                                                                                        (let ((app_0
-                                                                                                                                               (unwrap
-                                                                                                                                                '())))
-                                                                                                                                          (eq?
-                                                                                                                                           app_0
-                                                                                                                                           (unwrap
-                                                                                                                                            a_5))))
+                                                                                                                                      (if (let ((a_5
+                                                                                                                                                 (car
+                                                                                                                                                  p_9)))
+                                                                                                                                            (wrap-list?
+                                                                                                                                             a_5))
+                                                                                                                                        (let ((a_5
+                                                                                                                                               (cdr
+                                                                                                                                                p_9)))
+                                                                                                                                          (let ((app_0
+                                                                                                                                                 (unwrap
+                                                                                                                                                  '())))
+                                                                                                                                            (eq?
+                                                                                                                                             app_0
+                                                                                                                                             (unwrap
+                                                                                                                                              a_5))))
+                                                                                                                                        #f)
                                                                                                                                       #f)))
                                                                                                                                 #f)
                                                                                                                               #f)))
@@ -10066,8 +10072,13 @@
                                                                                                                   (car
                                                                                                                    (unwrap
                                                                                                                     d_6))))
-                                                                                                             a_1))))))))
-                                                                                            immutables_0)
+                                                                                                             (unwrap-list
+                                                                                                              a_1)))))))))
+                                                                                            (if (andmap_2814
+                                                                                                 exact-nonnegative-integer?
+                                                                                                 immutables_0)
+                                                                                              immutables_0
+                                                                                              #f))
                                                                                           (if (let ((p_4
                                                                                                      (unwrap
                                                                                                       rest_4)))
@@ -10893,16 +10904,22 @@
                                                                                                                                                      a_4)))
                                                                                                                                                (if (pair?
                                                                                                                                                     p_9)
-                                                                                                                                                 (let ((a_5
-                                                                                                                                                        (cdr
-                                                                                                                                                         p_9)))
-                                                                                                                                                   (let ((app_0
-                                                                                                                                                          (unwrap
-                                                                                                                                                           '())))
-                                                                                                                                                     (eq?
-                                                                                                                                                      app_0
-                                                                                                                                                      (unwrap
-                                                                                                                                                       a_5))))
+                                                                                                                                                 (if (let ((a_5
+                                                                                                                                                            (car
+                                                                                                                                                             p_9)))
+                                                                                                                                                       (wrap-list?
+                                                                                                                                                        a_5))
+                                                                                                                                                   (let ((a_5
+                                                                                                                                                          (cdr
+                                                                                                                                                           p_9)))
+                                                                                                                                                     (let ((app_0
+                                                                                                                                                            (unwrap
+                                                                                                                                                             '())))
+                                                                                                                                                       (eq?
+                                                                                                                                                        app_0
+                                                                                                                                                        (unwrap
+                                                                                                                                                         a_5))))
+                                                                                                                                                   #f)
                                                                                                                                                  #f)))
                                                                                                                                            #f)
                                                                                                                                          #f)))
@@ -10944,16 +10961,21 @@
                                                                                                                                    (car
                                                                                                                                     (unwrap
                                                                                                                                      d_6))))
-                                                                                                                              a_1))))))
+                                                                                                                              (unwrap-list
+                                                                                                                               a_1)))))))
                                                                                                                  (let ((proc-spec_1
                                                                                                                         proc-spec_0))
                                                                                                                    (let ((proc-spec_2
                                                                                                                           proc-spec_1)
                                                                                                                          (immutables_1
                                                                                                                           immutables_0))
-                                                                                                                     (handle-proc-spec_0
-                                                                                                                      proc-spec_2
-                                                                                                                      immutables_1))))))))
+                                                                                                                     (if (andmap_2814
+                                                                                                                          exact-nonnegative-integer?
+                                                                                                                          immutables_1)
+                                                                                                                       (handle-proc-spec_0
+                                                                                                                        proc-spec_2
+                                                                                                                        immutables_1)
+                                                                                                                       #f))))))))
                                                                                                        #f)))))
                                                                                              #f)))
                                                                                       (if (if (eq?

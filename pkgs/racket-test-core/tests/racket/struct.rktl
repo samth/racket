@@ -2165,6 +2165,15 @@
     (make-struct-type 'big #f 32769 0)))
 (err/rt-test/once (dynamic-require ''m-with-too-many-fields #f) exn:fail? #rx"too many fields")
 
+;; A bad immutables list must be left for `make-struct-type` to reject
+(for ([imms '(not-a-list (a) (0 . 1))])
+  (err/rt-test (eval `(define-values (struct:s make-s s? s-z)
+                        (let-values ([(struct: make- ? -ref -set!)
+                                      (make-struct-type 's #f 1 0 #f null (current-inspector) #f ',imms)])
+                          (values struct: make- ? (make-struct-field-accessor -ref 0 'z)))))
+               exn:fail:contract?
+               #rx"make-struct-type"))
+
 ;; A huge field index in a prefab key or immutables list must not
 ;; make a correspondingly huge bit mask
 (test #f prefab-key? (list 'v (vector (expt 2 128))))
